@@ -21,5 +21,5 @@ export async function redeemUserPasswordResetToken(
   const redeemed = await redeemPasswordReset({ email, token, password }, context.openfrontNetworkIdentity || 'unknown-graphql-client')
   return redeemed
     ? null
-    : { code: 'FAILURE', message: 'This reset link is invalid or has expired, or the new password is shorter than 16 characters.' }
+    : { code: 'FAILURE', message: 'This reset link is invalid or has expired, or the new password is too short.' }
 }

@@ -85,10 +85,11 @@ function AuthForms({ next }: { next: string }) {
         <button className="sf-pill sf-pill--primary" type="submit" disabled={signingIn || signingUp}>{mode === 'signin' ? (signingIn ? 'Signing in…' : 'Sign in') : (signingUp ? 'Creating…' : 'Create account')}</button>
       </div>
     </form>
-    <p style={{ marginTop: '1.5rem' }}>
+    {mode === 'signin' && <p style={{ marginTop: '1.5rem' }}><Link className="sf-text-link" href="/account/reset">Forgot your password?</Link></p>}
+    <p style={{ marginTop: mode === 'signin' ? '.25rem' : '1.5rem' }}>
       {mode === 'signin' ? <>New here? <button type="button" className="sf-link-button" onClick={() => setMode('signup')}>Create an account</button></> : <>Have an account? <button type="button" className="sf-link-button" onClick={() => setMode('signin')}>Sign in</button></>}
     </p>
-    <p className="sf-muted" style={{ marginTop: '.75rem' }}>No account? You can still <Link href="/visit">look a visit up</Link> with its request number.</p>
+    <p className="sf-muted" style={{ marginTop: '.75rem' }}>No account? You can still <Link className="sf-text-link" href="/visit">look a visit up</Link> with its request number.</p>
   </div>
 }
 

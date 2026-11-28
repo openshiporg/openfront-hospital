@@ -31,7 +31,7 @@ ${emailMuted("If you did not request this, you can safely ignore this email. You
   });
 }
 
-export async function sendPasswordResetEmail(resetToken: string, to: string, baseUrl?: string): Promise<void> {
+export async function sendPasswordResetEmail(resetToken: string, to: string, baseUrl?: string, resetPath = '/dashboard/reset'): Promise<void> {
   // Use provided baseUrl or fall back to utility function
   const frontendUrl = baseUrl || getBaseUrlForEmails();
   
@@ -39,11 +39,11 @@ export async function sendPasswordResetEmail(resetToken: string, to: string, bas
   const info = await transport.sendMail({
     to,
     from: process.env.SMTP_FROM,
-    subject: "Your password reset token!",
+    subject: "Reset your password",
     html: passwordResetEmail({
       // URL fragments are not sent in HTTP requests or access logs. The reset
       // form reads and immediately removes this fragment in the browser.
-      url: `${frontendUrl}/dashboard/reset#token=${encodeURIComponent(resetToken)}`,
+      url: `${frontendUrl}${resetPath}#token=${encodeURIComponent(resetToken)}`,
     }),
   });
   // Never log transport preview URLs: password-reset tokens are embedded in

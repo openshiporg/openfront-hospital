@@ -61,7 +61,7 @@ export async function requestPasswordReset(emailInput: unknown, networkIdentity:
     })
     if (recent) return null
 
-    const user = await tx.user.findUnique({ where: { email }, select: { id: true, email: true } })
+    const user = await tx.user.findUnique({ where: { email }, select: { id: true, email: true, roleId: true } })
     if (!user) return null
     const pending = await tx.passwordResetRequest.count({
       where: { userId: user.id, status: 'pending', expiresAt: { gt: now } },
@@ -79,7 +79,8 @@ export async function requestPasswordReset(emailInput: unknown, networkIdentity:
         createdAt: now,
       },
     })
-    return { id: request.id, token, email: user.email }
+    // A patient account has no staff role; its link opens the patient reset page, not the staff one.
+    return { id: request.id, token, email: user.email, resetPath: user.roleId ? '/dashboard/reset' : '/account/reset' }
   }, { timeout: 30_000 })
 
   if (!prepared) return
@@ -100,7 +101,7 @@ export async function requestPasswordReset(emailInput: unknown, networkIdentity:
   }
 
   try {
-    await sendPasswordResetEmail(prepared.token, prepared.email)
+    await sendPasswordResetEmail(prepared.token, prepared.email, undefined, prepared.resetPath)
     await prisma.passwordResetRequest.updateMany({
       where: { id: prepared.id, status: 'pending' },
       data: { mailSentAt: new Date() },
@@ -117,7 +118,7 @@ export async function redeemPasswordReset(input: { email: unknown; token: unknow
   const email = normalizeEmail(input.email)
   const token = String(input.token || '').trim()
   const password = String(input.password || '')
-  if (!email || !/^reset_[A-Za-z0-9_-]{43}$/.test(token) || password.length < 16 || password.length > 200) return false
+  if (!email || !/^reset_[A-Za-z0-9_-]{43}$/.test(token) || password.length < 10 || password.length > 200) return false
   const digest = tokenDigest(token)
   const expectedAccountDigest = accountDigest(email)
   const now = new Date()
@@ -138,12 +139,14 @@ export async function redeemPasswordReset(input: { email: unknown; token: unknow
       await tx.$queryRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`password-reset-token:${digest}`}, 0))::text AS "lock"`)
       const initial = await tx.passwordResetRequest.findUnique({
         where: { tokenDigest: digest },
-        include: { user: { select: { id: true, email: true } } },
+        include: { user: { select: { id: true, email: true, roleId: true } } },
       })
       if (
         !initial || initial.status !== 'pending' || initial.expiresAt <= now ||
         initial.accountDigest !== expectedAccountDigest || initial.user.email.toLowerCase() !== email
       ) return false
+      // Staff passwords stay at 16 characters or more; a patient account (no staff role) keeps its sign-up rule of 10.
+      if (initial.user.roleId && password.length < 16) return false
 
       await tx.$queryRaw(Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`password-reset-user:${initial.userId}`}, 0))::text AS "lock"`)
       const current = await tx.passwordResetRequest.findUnique({ where: { id: initial.id } })
