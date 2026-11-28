@@ -29,7 +29,8 @@ export function IntakePageContent({ intakeForm, profile }: { intakeForm: Patient
               <div><dt>Patient</dt><dd>{intakeForm.patient?.displayName || 'Patient'}</dd></div>
               <div><dt>Visit</dt><dd>{intakeForm.appointment?.appointmentType?.name || 'Visit'}</dd></div>
               <div><dt>When</dt><dd>{appointmentDate}</dd></div>
-              <div><dt>Status</dt><dd style={{ textTransform: 'capitalize' }}>{intakeForm.status.split('_').join(' ')}</dd></div>
+              {/* Only a state the patient can act on or trust: the form panel itself says when it has just been submitted. */}
+              {({ submitted: 'Submitted', needs_review: 'With staff for review', reviewed: 'Reviewed by staff' } as Record<string, string>)[intakeForm.status] && <div><dt>Status</dt><dd>{({ submitted: 'Submitted', needs_review: 'With staff for review', reviewed: 'Reviewed by staff' } as Record<string, string>)[intakeForm.status]}</dd></div>}
             </dl>
           </div>
           <p className="sf-hint">One-time private link. Share only with the patient or caregiver.</p>
