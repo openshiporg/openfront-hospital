@@ -19,10 +19,12 @@ import {
   WardHeader,
   WardSection,
   fieldClass,
+  Notice,
   type WardTone,
 } from '@/features/platform/components/ward'
 import { getScheduleWorkspace, normalizeScheduleFilters, type ScheduleBlock } from '../actions/schedules'
 import { OptionSelect } from '@/features/platform/components/OptionSelect'
+import { RepeatOpenHours } from '../components/RepeatOpenHours'
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
@@ -100,6 +102,12 @@ export async function ScheduleListPage({ searchParams }: { searchParams: SearchP
 
   const data = response.data
   const blocks = data.providerScheduleBlocks
+  // Patients can only request a time inside open hours, so say plainly how far ahead those run.
+  const lastOpen = data.lastOpen?.[0]
+  const daysOpen = lastOpen ? Math.floor((new Date(lastOpen.endsAt).getTime() - Date.now()) / 86_400_000) : -1
+  const openThrough = lastOpen && daysOpen >= 0
+    ? new Intl.DateTimeFormat(undefined, { timeZone: lastOpen.facility?.timeZone || undefined, weekday: 'long', month: 'long', day: 'numeric' }).format(new Date(lastOpen.endsAt))
+    : null
 
   return (
     <PageContainer
@@ -119,6 +127,17 @@ export async function ScheduleListPage({ searchParams }: { searchParams: SearchP
           <Readout label="Unavailable" tone="bad" value={data.unavailable} />
           <Readout label="Admin time" tone="idle" value={data.adminTime} />
         </ReadoutStrip>
+
+        <WardSection title="Open hours for booking" id="open-hours">
+          <div className="flex min-w-0 flex-col gap-3">
+            <Notice tone={daysOpen < 0 ? 'bad' : daysOpen < 14 ? 'warn' : 'ok'}>
+              {openThrough
+                ? <>Patients can request visits through {openThrough}.{daysOpen < 14 && ' Add more weeks so the booking page does not run out of times.'}</>
+                : 'There are no open hours ahead, so patients cannot request a visit online. Add hours now.'}
+            </Notice>
+            {lastOpen && <RepeatOpenHours />}
+          </div>
+        </WardSection>
 
         <FilterBar>
           <label className="relative w-full sm:min-w-56 sm:flex-1">

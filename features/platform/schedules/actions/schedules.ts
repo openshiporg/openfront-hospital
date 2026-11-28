@@ -76,6 +76,7 @@ export async function getScheduleWorkspace(filters: ScheduleFilters) {
       unavailable: providerScheduleBlocksCount(where: { blockType: { equals: "unavailable" } })
       onCall: providerScheduleBlocksCount(where: { blockType: { equals: "on_call" } })
       adminTime: providerScheduleBlocksCount(where: { blockType: { equals: "admin_time" } })
+      lastOpen: providerScheduleBlocks(where: { blockType: { equals: "available" } }, orderBy: [{ endsAt: desc }], take: 1) { id endsAt facility { id timeZone } }
     }
   `
   return keystoneClient<{
@@ -86,5 +87,6 @@ export async function getScheduleWorkspace(filters: ScheduleFilters) {
     unavailable: number
     onCall: number
     adminTime: number
+    lastOpen: Array<{ id: string; endsAt: string; facility?: { id: string; timeZone?: string | null } | null }>
   }>(query, { where: buildWhere(filters), orderBy: orderBy(filters.sort) })
 }
