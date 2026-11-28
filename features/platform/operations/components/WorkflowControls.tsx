@@ -7,7 +7,7 @@ import { useDraftExitGuard } from '@/features/platform/lib/useDraftExitGuard'
 import { Loader2 } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
-import { Notice, Pill, Track, fieldClass, labelClass } from '@/features/platform/components/ward'
+import { Notice, Pill, Track, fieldClass, labelClass, unitLabel } from '@/features/platform/components/ward'
 import { FacilitySearchField } from '@/features/platform/facilities/components/FacilitySearchField'
 import * as actions from '../actions/workflows'
 import { recoverLabCommand } from '../actions/labResults'
@@ -168,7 +168,7 @@ function SearchableField({
                 ? `${row.coverageNumber} · ${row.payerName}`
                 : providerSearch
                 ? [row.displayName || 'Provider', row.specialty].filter(Boolean).join(' · ')
-                : [row.room?.ward?.name, row.room?.roomNumber ? `Room ${row.room.roomNumber}` : null, `Bed ${row.bedNumber}`].filter(Boolean).join(' · '),
+                : [row.room?.ward?.name, row.room?.roomNumber ? unitLabel('Room', row.room.roomNumber) : null, unitLabel('Bed', row.bedNumber)].filter(Boolean).join(' · '),
         }))
         const count = field.name === 'patientId' ? mapped.length
           : field.name === 'encounterId' ? mapped.length
@@ -1463,6 +1463,18 @@ function InlineAction({ label, onRun, onComplete, variant = 'outline' }: { label
   )
 }
 
+/** The button says what pressing it does, not the bare state it leads to. */
+const NEXT_STEP_LABEL: Record<string, string> = {
+  ordered: 'Place order', in_progress: 'Start', completed: 'Mark completed', cancelled: 'Cancel', signed: 'Sign',
+  prepared: 'Mark prepared', submitted: 'Record manual submission', accepted: 'Mark accepted', denied: 'Mark denied', paid: 'Mark paid',
+  available: 'Mark ready', cleaning: 'Send to cleaning', out_of_service: 'Take out of service',
+  active: 'Activate', dispensed: 'Mark dispensed', scheduled: 'Schedule', resulted: 'Mark resulted', reviewed: 'Mark reviewed', final: 'Mark final', preliminary: 'Mark preliminary', corrected: 'Mark corrected', collected: 'Mark collected', received: 'Mark received',
+}
+function nextStepLabel(toStatus: string) {
+  const words = toStatus.replaceAll('_', ' ')
+  return NEXT_STEP_LABEL[toStatus] || `Mark ${words}`
+}
+
 export function TransitionButton({ kind, id, toStatus, version, label }: { kind: 'order' | 'result' | 'prescription' | 'procedure' | 'carePlan' | 'document'; id: string; toStatus: string; version: number; label?: string }) {
   const move = {
     document: actions.moveClinicalDocument,
@@ -1475,7 +1487,7 @@ export function TransitionButton({ kind, id, toStatus, version, label }: { kind:
   const operationKeys = useOperationKeys()
   const intent = `${kind}:${id}:${toStatus}:${version}`
   const [originalLabTransition, setOriginalLabTransition] = useState<{ id: string; toStatus: string; version: number; operationKey: string; intent: string } | null>(null)
-  return <InlineAction label={originalLabTransition ? 'Retry exact original lab transition' : label || toStatus.replaceAll('_', ' ')} onRun={() => {
+  return <InlineAction label={originalLabTransition ? 'Retry exact original lab transition' : label || nextStepLabel(toStatus)} onRun={() => {
     if (kind !== 'result') return move(id, toStatus, version, operationKeys.get(intent))
     const original = originalLabTransition || { id, toStatus, version, operationKey: operationKeys.get(intent), intent }
     setOriginalLabTransition(original)
@@ -1579,11 +1591,11 @@ export function RefreshTimedStatesButton() {
 export function BedButton({ id, toStatus, version }: { id: string; toStatus: string; version: number }) {
   const operationKeys = useOperationKeys()
   const intent = `bed:${id}:${toStatus}:${version}`
-  return <InlineAction label={toStatus.replaceAll('_', ' ')} onRun={() => actions.setBedReadiness(id, toStatus, version, operationKeys.get(intent))} onComplete={() => operationKeys.clear(intent)} />
+  return <InlineAction label={nextStepLabel(toStatus)} onRun={() => actions.setBedReadiness(id, toStatus, version, operationKeys.get(intent))} onComplete={() => operationKeys.clear(intent)} />
 }
 
 export function ClaimButton({ id, toStatus, version }: { id: string; toStatus: string; version: number }) {
-  const label = toStatus === 'submitted' ? 'Record manual submission' : toStatus.replaceAll('_', ' ')
+  const label = nextStepLabel(toStatus)
   const operationKeys = useOperationKeys()
   const intent = `claim:${id}:${toStatus}:${version}`
   return <InlineAction label={label} onRun={() => actions.moveInsuranceClaim({ claimId: id, toStatus, expectedVersion: version, reasonCode: 'operator_action', operationKey: operationKeys.get(intent) })} onComplete={() => operationKeys.clear(intent)} />

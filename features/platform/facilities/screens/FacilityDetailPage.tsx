@@ -21,7 +21,7 @@ import {
   WardHeader,
   WardSection,
   statusLabel,
-  toneForStatus,
+  toneForStatus, unitLabel,
 } from '@/features/platform/components/ward'
 import { STRUCTURE_LIMITS, getFacilityStructure } from '../actions/facilityQueries'
 import { setStructureStatus } from '../actions/structureMutations'
@@ -57,7 +57,7 @@ function BedChip({ bed }: { bed: BedRecord }) {
     <Link
       href={INPATIENT}
       className="inline-flex items-baseline gap-1.5 rounded-[4px] border bg-background px-2.5 py-0.5 text-xs hover:bg-muted"
-      title={`Bed ${bed.bedNumber}: ${statusLabel(bed.status)}`}
+      title={`${unitLabel('Bed', bed.bedNumber)}: ${statusLabel(bed.status)}`}
     >
       <StatusDot tone={toneForStatus(bed.status)} className="size-1.5 -translate-y-[0.1em] shadow-none" />
       <span className="tabular-nums  text-foreground">{bed.bedNumber}</span>
@@ -72,7 +72,7 @@ function RoomRow({ room, beds, facilityId, roomOptions, canManage }: { room: Roo
     <div className="flex min-w-0 flex-col gap-2 py-3 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0 flex-1">
         <TitleLine as="h4" tone={room.status === 'maintenance' ? 'warn' : toneForStatus(room.status)} status={room.status ?? undefined} className="text-sm font-medium text-foreground">
-          Room <span className="tabular-nums ">{room.roomNumber}</span>
+          <span className="tabular-nums ">{unitLabel('Room', room.roomNumber)}</span>
         </TitleLine>
         <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 pl-4 text-xs text-muted-foreground">
           <span>{optionLabel(ROOM_TYPES, room.roomType)}</span>

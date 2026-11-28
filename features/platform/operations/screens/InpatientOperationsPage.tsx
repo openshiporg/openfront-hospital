@@ -21,7 +21,7 @@ import {
   WardSection,
   statusLabel,
   toneForStatus,
-  type WardTone,
+  type WardTone, unitLabel,
 } from '@/features/platform/components/ward'
 import { PageContainer } from '@/features/dashboard/components/PageContainer'
 import { keystoneClient } from '@/features/dashboard/lib/keystoneClient'
@@ -461,10 +461,10 @@ export default async function InpatientOperationsPage({ searchParams }: PageProp
               {bedsQueue.page.beds.map((bed: Bed) => (
                 <li key={bed.id} className={cn('flex min-w-0 flex-col gap-2 rounded-[4px] border bg-card p-3', bed.status === 'available' && 'border-emerald-500/30')}>
                   <div className="flex min-w-0 items-baseline justify-between gap-2">
-                    <TitleLine tone={bedTone(bed.status)} status={statusLabel(bed.status)} className="text-sm font-semibold text-foreground">Bed {bed.bedNumber}</TitleLine>
+                    <TitleLine tone={bedTone(bed.status)} status={statusLabel(bed.status)} className="text-sm font-semibold text-foreground">{unitLabel('Bed', bed.bedNumber)}</TitleLine>
                     <span className="shrink-0 text-xs text-muted-foreground">{statusLabel(bed.status)}</span>
                   </div>
-                  <p className="truncate pl-4 text-xs text-muted-foreground">{bed.room?.ward?.name || 'Ward'} · room {bed.room?.roomNumber || '—'}</p>
+                  <p className="truncate pl-4 text-xs text-muted-foreground">{bed.room?.ward?.name || 'Ward'} · {unitLabel('Room', bed.room?.roomNumber)}</p>
                   <p className={cn('truncate pl-4 text-sm', bed.currentPatient?.displayName ? 'font-medium text-foreground' : 'text-muted-foreground')}>{bed.currentPatient?.displayName ?? 'Unoccupied'}</p>
                   {bed.status === 'cleaning' && <div className="pl-4"><BedButton id={bed.id} toStatus="available" version={bed.transitionVersion} /></div>}
                 </li>
@@ -491,11 +491,11 @@ export default async function InpatientOperationsPage({ searchParams }: PageProp
                     key={admission.id}
                     tone={toneForStatus(admission.status)}
                     status={statusLabel(admission.status)}
-                    title={<>{admission.patient?.displayName ?? 'Restricted patient'}<span className="ml-2 font-normal text-muted-foreground">Bed {admission.bed?.bedNumber ?? '—'}</span></>}
+                    title={<>{admission.patient?.displayName ?? 'Restricted patient'}<span className="ml-2 font-normal text-muted-foreground">{unitLabel('Bed', admission.bed?.bedNumber)}</span></>}
                     meta={<>
                       <Code>{admission.admissionNumber}</Code>
                       <span>{admission.facility?.name || 'Facility'}</span>
-                      {admission.room?.roomNumber && <span>Room {admission.room.roomNumber}</span>}
+                      {admission.room?.roomNumber && <span>{unitLabel('Room', admission.room.roomNumber)}</span>}
                       {admission.admittedAt && <span>Admitted {formatFacilityDateTime(admission.admittedAt, admission.facility?.timeZone)}</span>}
                     </>}
                     aside={<StatusTag status={admission.status} />}
@@ -528,7 +528,7 @@ export default async function InpatientOperationsPage({ searchParams }: PageProp
                     key={reservation.id}
                     tone="warn"
                     status="Active hold"
-                    title={<>{reservation.patient?.displayName ?? 'Restricted patient'}<span className="ml-2 font-normal text-muted-foreground">Bed {reservation.bed?.bedNumber || '—'}</span></>}
+                    title={<>{reservation.patient?.displayName ?? 'Restricted patient'}<span className="ml-2 font-normal text-muted-foreground">{unitLabel('Bed', reservation.bed?.bedNumber)}</span></>}
                     meta={<>
                       <Code>{reservation.reservationNumber}</Code>
                       <span>{reservation.facility?.name || 'Facility'}</span>

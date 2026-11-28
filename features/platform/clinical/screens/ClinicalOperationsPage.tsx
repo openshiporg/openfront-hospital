@@ -19,7 +19,7 @@ import {
   WardSection,
   Wristband,
   toneForStatus,
-  statusLabel,
+  statusLabel, unitLabel,
 } from '@/features/platform/components/ward';
 import { plural } from '@/features/platform/lib/plural'
 
@@ -195,7 +195,7 @@ export default async function ClinicalOperationsPage() {
                     tone={toneForStatus(admission.status)}
                     status={statusLabel(admission.status)}
                     title={<Wristband name={admission.patient?.displayName ?? 'No patient'} identifier={admission.admissionNumber} />}
-                    meta={<><span>Room {admission.room?.roomNumber ?? '—'}</span><span>Bed {admission.bed?.bedNumber ?? '—'}</span></>}
+                    meta={<><span>{unitLabel('Room', admission.room?.roomNumber)}</span><span>{unitLabel('Bed', admission.bed?.bedNumber)}</span></>}
                     aside={<StatusTag status={admission.status} />}
                   />
                 ))}
@@ -224,12 +224,12 @@ export default async function ClinicalOperationsPage() {
                     meta={<><span>Ward</span><span>Floor {ward.floor || '—'}</span><span>Capacity {ward.capacity ?? 0}</span><span>{ward.department?.name ?? 'No department'}</span></>} />
                 ))}
                 {rooms.map((room) => (
-                  <BoardRow key={room.id} tone={toneForStatus(room.status)} status={statusLabel(room.status)} title={`Room ${room.roomNumber}`}
+                  <BoardRow key={room.id} tone={toneForStatus(room.status)} status={statusLabel(room.status)} title={unitLabel('Room', room.roomNumber)}
                     meta={<><span>{statusLabel(room.roomType)}</span><span>{room.ward?.name ?? 'No ward'}</span></>} aside={<StatusTag status={room.status} />} />
                 ))}
                 {beds.map((bed) => (
-                  <BoardRow key={bed.id} tone={toneForStatus(bed.status)} status={statusLabel(bed.status)} title={`Bed ${bed.bedNumber}`}
-                    meta={<><span>Room {bed.room?.roomNumber ?? '—'}</span><span>{bed.currentPatient?.displayName ?? 'No patient'}</span></>} aside={<StatusTag status={bed.status} />} />
+                  <BoardRow key={bed.id} tone={toneForStatus(bed.status)} status={statusLabel(bed.status)} title={unitLabel('Bed', bed.bedNumber)}
+                    meta={<><span>{unitLabel('Room', bed.room?.roomNumber)}</span><span>{bed.currentPatient?.displayName ?? 'No patient'}</span></>} aside={<StatusTag status={bed.status} />} />
                 ))}
               </Board>
             ) : <EmptyBoard title="No wards, rooms or beds found." />}

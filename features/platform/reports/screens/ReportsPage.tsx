@@ -104,9 +104,9 @@ export async function ReportsPage() {
               icon={CalendarClock}
             />
             <MetricCard
-              title="No-show / cancelled"
-              value={`${noShows}/${cancelled}`}
-              description={`${percent(noShows, report.appointmentCounts.all || 0)} no-show rate`}
+              title="No-shows"
+              value={noShows}
+              description={`${percent(noShows, report.appointmentCounts.all || 0)} no-show rate · ${cancelled} cancelled`}
               icon={Activity}
               tone={noShows > 0 ? 'warning' : 'good'}
             />

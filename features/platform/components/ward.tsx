@@ -434,12 +434,20 @@ export function Code({ children, className }: { children: React.ReactNode; class
   return <span className={cn('text-[12px] font-medium tabular-nums tracking-[0.02em] text-muted-foreground', className)}>{children}</span>
 }
 
+/** "Bed B" and "B" both read "Bed B"; "Room 412" and "412" both read "Room 412". */
+export function unitLabel(kind: 'Bed' | 'Room', value?: string | null) {
+  const text = String(value || '').trim()
+  if (!text) return `${kind} —`
+  return new RegExp(`^${kind}\\b`, 'i').test(text) ? text : `${kind} ${text}`
+}
+
 /** Patient identifier band: name plus MRN/DOB, styled like a wristband. */
 export function Wristband({ name, identifier, detail, className }: { name: React.ReactNode; identifier?: React.ReactNode; detail?: React.ReactNode; className?: string }) {
   return (
     <span className={cn('inline-flex min-w-0 max-w-full items-center overflow-hidden rounded-[3px] border bg-background text-xs', className)}>
-      <span className="truncate px-2 py-0.5 font-semibold text-foreground">{name}</span>
-      {identifier && <span className="shrink-0 border-l bg-muted/60 px-2 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">{identifier}</span>}
+      {/* The patient's name is never the part that gets cut: a long record number gives way first. */}
+      <span className="max-w-[70%] shrink-0 truncate px-2 py-0.5 font-semibold text-foreground">{name}</span>
+      {identifier && <span className="min-w-0 truncate border-l bg-muted/60 px-2 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">{identifier}</span>}
       {detail && <span className="hidden shrink-0 border-l px-2 py-0.5 text-xs tabular-nums text-muted-foreground sm:inline">{detail}</span>}
     </span>
   )
