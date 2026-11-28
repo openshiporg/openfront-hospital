@@ -6,6 +6,7 @@ import type { HospitalBranding } from '@/features/storefront/lib/data/branding'
 import { storeOwnMark } from '@/features/storefront/lib/store-mark'
 import { normalizeStoreLogoColor } from '@/features/platform/store-settings/lib/store-logo'
 import { practiceProfile } from '@/features/storefront/lib/practice'
+import { MobileNav } from './MobileNav'
 
 export function Dot({ tone }: { tone?: 'ok' | 'warn' | 'bad' | 'accent' }) {
   return <span aria-hidden="true" className={`sf-dot${tone ? ` sf-dot--${tone}` : ''}`} />
@@ -52,17 +53,7 @@ export function StorefrontNav({ profile, current }: { profile: HospitalBranding;
             {profile.supportPhoneHref && <a className="sf-pill" href={profile.supportPhoneHref}>Call</a>}
             <Link className="sf-pill sf-pill--primary" href="/book">Request a visit <ArrowRight aria-hidden="true" className="sf-arrow" /></Link>
           </div>
-          <details className="sf-mobile-nav">
-            <summary aria-label="Open patient navigation"><span className="sf-mobile-nav__lines" /></summary>
-            <nav className="sf-mobile-nav__panel" aria-label="Mobile patient navigation">
-              <Link href="/care">Care services <ArrowRight aria-hidden="true" className="sf-arrow" /></Link>
-              <Link href="/providers">Care team <ArrowRight aria-hidden="true" className="sf-arrow" /></Link>
-              <Link href="/book">Request a visit <ArrowRight aria-hidden="true" className="sf-arrow" /></Link>
-              <Link href="/locations">Locations <ArrowRight aria-hidden="true" className="sf-arrow" /></Link>
-              <Link href="/account">Your visits <ArrowRight aria-hidden="true" className="sf-arrow" /></Link>
-              {profile.supportPhoneHref && <a href={profile.supportPhoneHref}>Call {profile.supportPhone} <ArrowRight aria-hidden="true" className="sf-arrow" /></a>}
-            </nav>
-          </details>
+          <MobileNav phone={profile.supportPhone} phoneHref={profile.supportPhoneHref} />
         </div>
       </header>
     </>
