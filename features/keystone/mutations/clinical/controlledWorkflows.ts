@@ -1115,7 +1115,8 @@ export async function workflowPatientCandidates(_root: unknown, args: any, conte
   const nameFilters: any[] = terms.flatMap((term: string) => [
     { firstName: { contains: term, mode: 'insensitive' } },
     { lastName: { contains: term, mode: 'insensitive' } },
-    { id: { contains: term, mode: 'insensitive' } },
+    // Record ids match exactly: the API has no partial match on ids.
+    { id: { equals: term } },
   ])
   if (terms.length > 1) nameFilters.push(
     { AND: [{ firstName: { contains: terms[0], mode: 'insensitive' } }, { lastName: { contains: terms[1], mode: 'insensitive' } }] },
