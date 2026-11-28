@@ -27,7 +27,7 @@ function clearOperationKey(key: string) {
 
 function SelectField({ id, name, label, options, required = true, onChange }: { id: string; name: string; label: string; options: OperationsOption[]; required?: boolean; onChange?: (value: string) => void }) {
   return (
-    <div className="grid min-w-0 gap-1.5">
+    <div className="grid min-w-0 content-start gap-1.5">
       <label htmlFor={id} className={labelClass}>{label}{required ? '' : ' (optional)'}</label>
       <OptionSelect id={id} name={name} required={required} className={selectClassName} defaultValue="" onChange={event => onChange?.(event.target.value)}>
         <option value="">Select {label.toLowerCase()}</option>
