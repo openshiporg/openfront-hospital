@@ -160,7 +160,8 @@ export function providerCandidateWhere(facilityId: unknown, rawSearch: unknown):
     facilities: { some: { id: { equals: facility } } },
     OR: [
       ...nameFilters,
-      { credentials: { contains: search, mode: 'insensitive' } },
+      // Not credentials: the API refuses any filter on a field of that name (models/index.ts, NEVER_FILTERABLE),
+      // which made every provider search fail.
       { specialty: { contains: search, mode: 'insensitive' } },
     ],
   }

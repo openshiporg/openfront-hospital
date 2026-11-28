@@ -36,7 +36,6 @@ function baseWhere(filters: ProviderFilters) {
         { firstName: contains },
         { lastName: contains },
         { specialty: contains },
-        { credentials: contains },
         { locationName: contains },
       ],
     })
