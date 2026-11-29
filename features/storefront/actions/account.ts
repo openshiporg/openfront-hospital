@@ -79,3 +79,11 @@ export async function resendConfirmationAction() {
   const response = await keystoneClient<{ resendPatientAccountConfirmation: { ok: boolean } }>('mutation{resendPatientAccountConfirmation{ok}}')
   return response.success ? { ok: true as const } : { ok: false as const, error: response.error || 'We could not send the email. Try again later.' }
 }
+
+/** A signed-in patient's own bill by its number, so "Receipt" on the account opens the receipt without asking for the date of birth again. */
+export async function myBillAction(paymentNumber: string): Promise<PatientBillView | null> {
+  const wanted = String(paymentNumber || '').trim().toLowerCase()
+  if (!wanted) return null
+  const mine = await myAppointmentsAction()
+  return mine?.bills.find(bill => bill.paymentNumber.toLowerCase() === wanted) ?? null
+}

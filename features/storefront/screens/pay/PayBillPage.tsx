@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { beginBillPaymentAction, confirmBillPaymentAction, lookupBillAction } from '../../actions/payBill'
+import { myBillAction } from '../../actions/account'
 
 type Receipt = Awaited<ReturnType<typeof confirmBillPaymentAction>>
 
@@ -26,6 +27,18 @@ export function PayBillPage() {
     confirmBillPaymentAction(sessionId).then(result => { if (live) { setReceipt(result); setConfirming(false) } }).catch(() => { if (live) setConfirming(false) })
     return () => { live = false }
   }, [returnStatus, sessionId])
+
+  // Arriving from "Receipt" on the account: a signed-in patient sees their own paid bill straight away.
+  const linkedNumber = params?.get('number') || ''
+  useEffect(() => {
+    if (!linkedNumber || returnStatus) return
+    let live = true
+    myBillAction(linkedNumber).then(mine => {
+      if (!live || !mine || mine.status === 'pending') return
+      setBill({ paymentToken: null, status: mine.status, amountCents: mine.amountCents, currency: mine.currency, facilityName: mine.facilityName, reference: mine.paymentNumber.slice(0, 12).toUpperCase(), paidAt: mine.paidAt, refundedAmountCents: mine.refundedAmountCents })
+    }).catch(() => {})
+    return () => { live = false }
+  }, [linkedNumber, returnStatus])
 
   if (returnStatus === 'success' && sessionId) {
     const paid = receipt?.status === 'succeeded'
