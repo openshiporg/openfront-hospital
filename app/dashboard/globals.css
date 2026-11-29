@@ -194,19 +194,22 @@ h3.tiptap-heading + h2.tiptap-heading {
 /* Phones: every control a finger has to hit is at least 44px tall (and icon-only buttons 44px wide).
    Sizes on a desktop are untouched. Tick boxes, switches and hidden inputs keep their own size. */
 @media (max-width: 767px) {
-  :is([data-slot="sidebar-inset"], [data-slot="sidebar"], [data-sidebar="sidebar"], [role="dialog"])
-    :is(button, [role="button"], [role="tab"], [role="combobox"], select, summary, a.inline-flex, a[data-slot="button"], [data-slot="breadcrumb-link"],
-        input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([aria-hidden="true"]):not(.sr-only))
-    :not([role="checkbox"]):not([role="switch"]):not([role="radio"]):not(.sr-only) {
+  :is([data-slot="sidebar-inset"], [data-slot="sidebar"], [data-sidebar="sidebar"], [role="dialog"]) :is(button, [role="button"], [role="tab"], [role="combobox"], select, summary, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"])):not([role="checkbox"]):not([role="switch"]):not([role="radio"]):not(.sr-only):not([aria-hidden="true"]) {
     min-height: 44px;
   }
-  :is([data-slot="sidebar-inset"], [role="dialog"]) :is(button, [role="button"]):not([role="checkbox"]):not([role="switch"]):not([role="radio"]):not(.sr-only) {
+  :is([data-slot="sidebar-inset"], [role="dialog"]) :is(button, [role="button"]):not([role="checkbox"]):not([role="switch"]):not([role="radio"]):not(.sr-only):not([aria-hidden="true"]) {
     min-width: 44px;
   }
-  [data-slot="breadcrumb-link"], [data-slot="sidebar-inset"] summary {
+  /* Links: ones already laid out as a box just get the height; plain text links become a 44px row. */
+  :is([data-slot="sidebar-inset"], [data-slot="sidebar"], [data-sidebar="sidebar"], [role="dialog"]) a:is([class*="flex"], [class*="grid"], [class*="block"]) {
+    min-height: 44px;
+  }
+  :is([data-slot="sidebar-inset"], [role="dialog"]) a:not([class*="flex"]):not([class*="grid"]):not([class*="block"]):not([class*="absolute"]) {
     display: inline-flex;
     align-items: center;
+    min-height: 44px;
+    min-width: 44px;
   }
-  [data-slot="sidebar-inset"] details > summary { display: flex; }
+  [data-slot="sidebar-inset"] details > summary { align-items: center; }
   [data-assistant-floating] { min-width: 44px; min-height: 44px; }
 }
