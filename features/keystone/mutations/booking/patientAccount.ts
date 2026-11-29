@@ -109,7 +109,7 @@ function serialize(appointment: any) {
 /** The signed-in patient's visits: upcoming first (soonest at the top), then past ones (latest first). */
 export async function myPatientAppointments(_root: unknown, _args: unknown, context: Context) {
   const user = await signedInPatient(context)
-  if (!user.emailVerifiedAt) return { name: user.name, email: user.email, emailConfirmed: false, upcoming: [], past: [] }
+  if (!user.emailVerifiedAt) return { name: user.name, email: user.email, emailConfirmed: false, upcoming: [], past: [], bills: [] }
   const prisma = context.sudo().prisma as any
   const appointments = await prisma.appointment.findMany({
     where: { OR: [{ patient: { userId: user.id } }, { patient: { email: { equals: user.email, mode: 'insensitive' } } }] },
@@ -120,5 +120,22 @@ export async function myPatientAppointments(_root: unknown, _args: unknown, cont
   const now = Date.now()
   const upcoming = appointments.filter((a: any) => new Date(a.startsAt).getTime() > now && !['cancelled', 'no_show', 'completed'].includes(a.status)).reverse()
   const past = appointments.filter((a: any) => !upcoming.includes(a))
-  return { name: user.name, email: user.email, emailConfirmed: true, upcoming: upcoming.map(serialize), past: past.map(serialize) }
+  // The patient's own bills, matched the same way as their visits, so a paid bill can be found again.
+  const payments = await prisma.patientPayment.findMany({
+    where: { status: { in: ['pending', 'succeeded', 'refunded'] }, OR: [{ patient: { userId: user.id } }, { patient: { email: { equals: user.email, mode: 'insensitive' } } }] },
+    include: { facility: { select: { name: true } } },
+    orderBy: { createdAt: 'desc' },
+    take: 50,
+  })
+  const bills = payments.map((payment: any) => ({
+    paymentNumber: payment.paymentNumber,
+    status: payment.status,
+    amountCents: payment.amountCents,
+    refundedAmountCents: payment.refundedAmountCents || 0,
+    currency: payment.currency,
+    facilityName: payment.facility?.name || '',
+    createdAt: payment.createdAt,
+    paidAt: payment.receivedAt || null,
+  }))
+  return { name: user.name, email: user.email, emailConfirmed: true, upcoming: upcoming.map(serialize), past: past.map(serialize), bills }
 }

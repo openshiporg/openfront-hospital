@@ -6,13 +6,15 @@ import { beginBillPaymentAction, confirmBillPaymentAction, lookupBillAction } fr
 
 type Receipt = Awaited<ReturnType<typeof confirmBillPaymentAction>>
 
+const money = (cents: number, currency: string) => (cents / 100).toLocaleString(undefined, { style: 'currency', currency })
+
 export function PayBillPage() {
-  const [number, setNumber] = useState('')
+  const params = useSearchParams()
+  const [number, setNumber] = useState(params?.get('number') || '')
   const [dob, setDob] = useState('')
   const [bill, setBill] = useState<Awaited<ReturnType<typeof lookupBillAction>>>(null)
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
-  const params = useSearchParams()
   const returnStatus = params?.get('status')
   const sessionId = params?.get('session_id') || ''
   const [receipt, setReceipt] = useState<Receipt>(null)
@@ -32,7 +34,7 @@ export function PayBillPage() {
       {paid && receipt && <section style={{ marginTop: '1.5rem', display: 'grid', gap: '0.5rem' }}>
         <p>Thank you. {receipt.facilityName} has received your payment.</p>
         {receipt.amountCents != null && receipt.currency && <p>Amount paid: {(receipt.amountCents / 100).toLocaleString(undefined, { style: 'currency', currency: receipt.currency })}</p>}
-        {receipt.reference && <p>Reference: {receipt.reference}</p>}
+        {receipt.reference && <p>Reference: {receipt.reference}. Keep it: with your date of birth it shows this receipt again on this page.</p>}
       </section>}
       {!confirming && !paid && <p style={{ marginTop: '1.5rem' }}>Your card payment has not settled yet. You do not need to pay again; the facility will see it as soon as it clears.</p>}
     </div>
@@ -44,7 +46,7 @@ export function PayBillPage() {
     finally { setBusy(false) }
   }
   async function pay() {
-    if (!bill) return
+    if (!bill?.paymentToken) return
     setBusy(true)
     try { const result = await beginBillPaymentAction(bill.paymentToken); if (result?.clientSecret?.startsWith('https://')) window.location.assign(result.clientSecret); else setMessage('Online payment is not available for this balance right now.') }
     finally { setBusy(false) }
@@ -52,16 +54,24 @@ export function PayBillPage() {
 
   return <div className="sf-container" style={{ paddingBlock: '4rem', maxWidth: '42rem' }}>
     <h1 className="sf-display sf-display--page">Pay a bill</h1>
-    <p style={{ marginTop: '.75rem' }}>Enter the payment number on your statement and your date of birth to view the balance.</p>
+    <p style={{ marginTop: '.75rem' }}>Enter the payment number on your statement and your date of birth to view the balance. A bill you have already paid shows its receipt.</p>
     {returnStatus === 'cancelled' && <p role="status" className="sf-notice sf-notice--warn" style={{ marginTop: '1rem' }}>Payment was cancelled. Nothing was charged.</p>}
     <form onSubmit={lookup} className="sf-form" style={{ marginTop: '2rem' }}>
       <label className="sf-field"><span className="sf-label">Payment number</span><input className="sf-input" required autoComplete="off" value={number} onChange={event => setNumber(event.target.value)} /></label>
       <label className="sf-field"><span className="sf-label">Date of birth</span><input className="sf-input" required type="date" value={dob} onChange={event => setDob(event.target.value)} /></label>
       <div className="sf-form-actions"><button className="sf-pill sf-pill--primary" disabled={busy} type="submit">{busy ? 'Checking…' : 'Find balance'}</button></div>
     </form>
-    {bill && <section className="sf-balance" aria-live="polite">
+    {bill && !bill.paymentToken && <section className="sf-balance" aria-live="polite">
+      <h2 className="sf-muted" style={{ fontSize: 'var(--text-sm)', fontWeight: 700 }}>{bill.status === 'refunded' ? 'Refunded by' : 'Paid to'} {bill.facilityName}</h2>
+      <p className="sf-balance__amount">{money(bill.amountCents, bill.currency)}</p>
+      <p style={{ marginTop: '.5rem' }}>{bill.status === 'refunded'
+        ? `This payment was refunded${bill.refundedAmountCents ? ` (${money(bill.refundedAmountCents, bill.currency)})` : ''}. Nothing is due.`
+        : `Paid in full${bill.paidAt ? ` on ${new Date(bill.paidAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}` : ''}. Nothing is due.`}</p>
+      <p className="sf-muted" style={{ marginTop: '.25rem', fontSize: 'var(--text-sm)' }}>Reference: {bill.reference}</p>
+    </section>}
+    {bill?.paymentToken && <section className="sf-balance" aria-live="polite">
       <h2 className="sf-muted" style={{ fontSize: 'var(--text-sm)', fontWeight: 700 }}>Balance due to {bill.facilityName}</h2>
-      <p className="sf-balance__amount">{(bill.amountCents / 100).toLocaleString(undefined, { style: 'currency', currency: bill.currency })}</p>
+      <p className="sf-balance__amount">{money(bill.amountCents, bill.currency)}</p>
       <div className="sf-form-actions" style={{ marginTop: '1rem' }}><button className="sf-pill sf-pill--primary" disabled={busy} onClick={pay}>{busy ? 'Opening card payment…' : 'Pay with card'}</button></div>
     </section>}
     {message && <p role="status" className="sf-notice sf-notice--warn" style={{ marginTop: '1rem' }}>{message}</p>}

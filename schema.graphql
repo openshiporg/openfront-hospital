@@ -5745,6 +5745,7 @@ type PatientAppointments {
   emailConfirmed: Boolean!
   upcoming: [PatientVisit!]!
   past: [PatientVisit!]!
+  bills: [PatientBill!]!
 }
 
 type AppointmentRequestResult {
@@ -6316,8 +6317,23 @@ type CareQueueResult {
 }
 
 type BillLookupResult {
-  paymentToken: String!
+  paymentToken: String
+  status: String!
   amountCents: Int!
   currency: String!
   facilityName: String!
+  reference: String!
+  paidAt: DateTime
+  refundedAmountCents: Int!
+}
+
+type PatientBill {
+  paymentNumber: String!
+  status: String!
+  amountCents: Int!
+  refundedAmountCents: Int!
+  currency: String!
+  facilityName: String!
+  createdAt: DateTime!
+  paidAt: DateTime
 }

@@ -9,7 +9,8 @@ import type { PatientVisitView } from './visit'
 // Patient account actions (sign up, sign in, sign out, confirm email, my visits), the same Keystone session cookie
 // the E-commerce and Restaurant storefront accounts use. A patient account has no staff role.
 
-export type PatientAppointments = { name: string; email: string; emailConfirmed: boolean; upcoming: PatientVisitView[]; past: PatientVisitView[] }
+export type PatientAppointments = { name: string; email: string; emailConfirmed: boolean; upcoming: PatientVisitView[]; past: PatientVisitView[]; bills: PatientBillView[] }
+export type PatientBillView = { paymentNumber: string; status: string; amountCents: number; refundedAmountCents: number; currency: string; facilityName: string; createdAt: string; paidAt: string | null }
 export type AccountFormState = { message: string | null; email: string }
 
 const VISIT = 'appointmentNumber status startsAt endsAt facilityName facilityTimeZone facilityPhone facilityAddress providerName visitTypeName canCancel accessToken'
@@ -64,7 +65,7 @@ export async function myAppointmentsAction(): Promise<PatientAppointments | null
   const store = await cookies()
   if (!store.get('keystonejs-session')?.value) return null
   const response = await keystoneClient<{ myPatientAppointments: PatientAppointments }>(
-    `query MyAppointments{myPatientAppointments{name email emailConfirmed upcoming{${VISIT}} past{${VISIT}}}}`,
+    `query MyAppointments{myPatientAppointments{name email emailConfirmed upcoming{${VISIT}} past{${VISIT}} bills{paymentNumber status amountCents refundedAmountCents currency facilityName createdAt paidAt}}}`,
   )
   return response.success ? response.data.myPatientAppointments : null
 }

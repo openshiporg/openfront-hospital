@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useActionState, useState } from 'react'
 
-import { patientSignIn, patientSignOut, patientSignUp, resendConfirmationAction, type AccountFormState, type PatientAppointments } from '../../actions/account'
+import { patientSignIn, patientSignOut, patientSignUp, resendConfirmationAction, type AccountFormState, type PatientAppointments, type PatientBillView } from '../../actions/account'
 import type { PatientVisitView } from '../../actions/visit'
 
 const STATUS: Record<string, string> = {
@@ -39,6 +39,24 @@ function VisitRow({ visit }: { visit: PatientVisitView }) {
   </li>
 }
 
+const BILL: Record<string, [string, string]> = { pending: ['Due', 'warn'], succeeded: ['Paid', 'ok'], refunded: ['Refunded', 'accent'] }
+
+function BillRow({ bill }: { bill: PatientBillView }) {
+  const [label, tone] = BILL[bill.status] ?? [bill.status, 'warn']
+  const day = (value: string) => new Date(value).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+  return <li className="sf-visit">
+    <div>
+      <div className="sf-visit__name">{(bill.amountCents / 100).toLocaleString(undefined, { style: 'currency', currency: bill.currency })}{bill.facilityName ? ` · ${bill.facilityName}` : ''}</div>
+      <div className="sf-visit__meta">
+        <span><span aria-hidden="true" className={`sf-dot sf-dot--${tone}`} /> {label}</span>
+        <span>{bill.paidAt ? `Paid ${day(bill.paidAt)}` : `Billed ${day(bill.createdAt)}`}</span>
+        <span className="sf-mono">{bill.paymentNumber.slice(0, 12).toUpperCase()}</span>
+      </div>
+    </div>
+    <Link className="sf-pill sf-pill--sm" href={`/pay?number=${encodeURIComponent(bill.paymentNumber)}`}>{bill.status === 'pending' ? 'Pay' : 'Receipt'}</Link>
+  </li>
+}
+
 function SignedIn({ data }: { data: PatientAppointments }) {
   const [resent, setResent] = useState('')
   return <div className="sf-container" style={{ paddingBlock: '4rem', maxWidth: '48rem' }}>
@@ -57,6 +75,10 @@ function SignedIn({ data }: { data: PatientAppointments }) {
       {data.past.length > 0 && <section style={{ marginTop: '2.5rem' }} aria-labelledby="past">
         <h2 id="past" className="sf-display sf-display--section">Past and cancelled</h2>
         <ul className="sf-visits" style={{ marginTop: '1rem' }}>{data.past.map(v => <VisitRow key={v.appointmentNumber} visit={v} />)}</ul>
+      </section>}
+      {data.bills.length > 0 && <section style={{ marginTop: '2.5rem' }} aria-labelledby="bills">
+        <h2 id="bills" className="sf-display sf-display--section">Bills and payments</h2>
+        <ul className="sf-visits" style={{ marginTop: '1rem' }}>{data.bills.map(bill => <BillRow key={bill.paymentNumber} bill={bill} />)}</ul>
       </section>}
     </>}
     <div className="sf-form-actions" style={{ marginTop: '2.5rem' }}>

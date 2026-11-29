@@ -3,8 +3,8 @@
 import { keystoneClient } from '@/features/dashboard/lib/keystoneClient'
 
 export async function lookupBillAction(paymentNumber: string, dateOfBirth: string) {
-  const response = await keystoneClient<{ lookupPatientBill: { paymentToken: string; amountCents: number; currency: string; facilityName: string } }>(
-    `query LookupPatientBill($paymentNumber:String!,$dateOfBirth:String!){lookupPatientBill(paymentNumber:$paymentNumber,dateOfBirth:$dateOfBirth){paymentToken amountCents currency facilityName}}`,
+  const response = await keystoneClient<{ lookupPatientBill: { paymentToken: string | null; status: string; amountCents: number; currency: string; facilityName: string; reference: string; paidAt: string | null; refundedAmountCents: number } }>(
+    `query LookupPatientBill($paymentNumber:String!,$dateOfBirth:String!){lookupPatientBill(paymentNumber:$paymentNumber,dateOfBirth:$dateOfBirth){paymentToken status amountCents currency facilityName reference paidAt refundedAmountCents}}`,
     { paymentNumber, dateOfBirth },
   )
   return response.success ? response.data.lookupPatientBill : null
