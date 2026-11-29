@@ -212,4 +212,8 @@ h3.tiptap-heading + h2.tiptap-heading {
   }
   [data-slot="sidebar-inset"] details > summary { align-items: center; }
   [data-assistant-floating] { min-width: 44px; min-height: 44px; }
+  /* Menu rows, and a finger-sized touch area around small tick boxes without changing how they look. */
+  [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"] { min-height: 44px; }
+  [data-slot="checkbox"] { position: relative; }
+  [data-slot="checkbox"]::after { content: ""; position: absolute; inset: -14px; }
 }

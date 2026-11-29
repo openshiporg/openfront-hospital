@@ -108,16 +108,6 @@ export function UserProfileClient({ user }: UserProfileClientProps) {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem 
-                className="gap-3"
-                onClick={() => window.open('/api/graphql', '_blank')}
-              >
-                <Database className="h-4 w-4 text-muted-foreground" />
-                <span className="text-sm">GraphQL API</span>
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuGroup>
               <DropdownMenuItem
                 className="gap-3 justify-between"
                 onSelect={(event) => {
