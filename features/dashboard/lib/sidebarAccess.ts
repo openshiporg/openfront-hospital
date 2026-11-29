@@ -32,11 +32,21 @@ export const PLATFORM_PAGE_PERMISSIONS: Record<string, string[]> = {
   'store-settings': ['canManageOnboarding'],
 }
 
+/**
+ * Pages that need every one of these permissions. Reports only draws for a role that can read all of its
+ * sources, so any other role would get a link to a page that says "unavailable".
+ */
+export const PLATFORM_PAGE_ALL_PERMISSIONS: Record<string, string[]> = {
+  reports: ['canViewReports', 'canManageAppointments', 'canManagePatients', 'canManageIntake', 'canManageCommunications', 'canManageInventory'],
+}
+
 /** An unknown role is left to the middleware; a known role must hold one of the page's permissions. */
 export function canUsePlatformPage(slug: string, user: SidebarUser) {
   const needed = PLATFORM_PAGE_PERMISSIONS[slug]
   if (!needed || !user?.role) return true
   if (user.role.canAccessAllClinicalData === true) return true
+  const all = PLATFORM_PAGE_ALL_PERMISSIONS[slug]
+  if (all) return all.every((permission) => user.role?.[permission] === true)
   return needed.some((permission) => user.role?.[permission] === true)
 }
 
