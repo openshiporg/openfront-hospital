@@ -101,7 +101,12 @@ export async function requestPasswordReset(emailInput: unknown, networkIdentity:
   }
 
   try {
-    await sendPasswordResetEmail(prepared.token, prepared.email, undefined, prepared.resetPath)
+    // The email carries the practice's own name and contact address, like the confirm-email message.
+    const profile = await prisma.hospitalProfile.findFirst({ select: { name: true, supportEmail: true } }).catch(() => null)
+    await sendPasswordResetEmail(prepared.token, prepared.email, undefined, prepared.resetPath, {
+      storeName: profile?.name || undefined,
+      supportEmail: profile?.supportEmail || undefined,
+    })
     await prisma.passwordResetRequest.updateMany({
       where: { id: prepared.id, status: 'pending' },
       data: { mailSentAt: new Date() },

@@ -21,8 +21,10 @@ const transport = createTransport({
   },
 });
 
-function passwordResetEmail({ url }: { url: string }): string {
+function passwordResetEmail({ url, storeName, supportEmail }: { url: string; storeName?: string; supportEmail?: string }): string {
   return emailLayout({
+    storeName,
+    supportEmail,
     preheader: "Use this link to choose a new password.",
     title: "Reset your password",
     body: `${emailParagraph("We received a request to reset the password for your account. Use the button below to choose a new one.")}
@@ -31,7 +33,7 @@ ${emailMuted("If you did not request this, you can safely ignore this email. You
   });
 }
 
-export async function sendPasswordResetEmail(resetToken: string, to: string, baseUrl?: string, resetPath = '/dashboard/reset'): Promise<void> {
+export async function sendPasswordResetEmail(resetToken: string, to: string, baseUrl?: string, resetPath = '/dashboard/reset', brand: { storeName?: string; supportEmail?: string } = {}): Promise<void> {
   // Use provided baseUrl or fall back to utility function
   const frontendUrl = baseUrl || getBaseUrlForEmails();
   
@@ -44,6 +46,7 @@ export async function sendPasswordResetEmail(resetToken: string, to: string, bas
       // URL fragments are not sent in HTTP requests or access logs. The reset
       // form reads and immediately removes this fragment in the browser.
       url: `${frontendUrl}${resetPath}#token=${encodeURIComponent(resetToken)}`,
+      ...brand,
     }),
   });
   // Never log transport preview URLs: password-reset tokens are embedded in
