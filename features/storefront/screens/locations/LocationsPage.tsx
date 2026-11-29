@@ -63,14 +63,14 @@ export async function LocationsPage() {
                     {(lines.length > 0 || phoneHref) && (
                       <address>
                         {lines.map(line => <span key={line}>{line}</span>)}
-                        {phoneHref && <a href={phoneHref}>{facility.phone}</a>}
+                        {phoneHref && <a className="sf-text-link" href={phoneHref}>{facility.phone}</a>}
                       </address>
                     )}
                     <dl className="sf-dl">
                       {facility.timeZone && <div><dt>Times shown in</dt><dd>{formatTimeZoneLabel(facility.timeZone)}</dd></div>}
                       {here && here.providers.size > 0 && (
                         <div><dt>Clinicians</dt><dd>{[...here.providers.values()].map((provider, index) => (
-                          <span key={provider.id}>{index > 0 ? ', ' : ''}<Link href={`/providers/${provider.id}`} style={{ textDecoration: 'underline', textUnderlineOffset: '.2em' }}>{provider.name}</Link></span>
+                          <span key={provider.id}>{index > 0 ? ', ' : ''}<Link className="sf-text-link" href={`/providers/${provider.id}`}>{provider.name}</Link></span>
                         ))}</dd></div>
                       )}
                     </dl>

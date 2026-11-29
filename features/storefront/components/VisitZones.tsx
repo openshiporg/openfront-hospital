@@ -30,7 +30,7 @@ export function VisitZones({ serviceLines, departments = [], headingLevel = 'h2'
                 {department.photoUrl && <Photo src={department.photoUrl} alt={department.photoAltText || department.name} />}
                 <div>
                   {department.description && <p>{department.description}</p>}
-                  {phoneHref && <p>Department phone: <a href={phoneHref}>{department.phone}</a></p>}
+                  {phoneHref && <p>Department phone: <a className="sf-text-link" href={phoneHref}>{department.phone}</a></p>}
                 </div>
               </div>
             )}

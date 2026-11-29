@@ -40,7 +40,7 @@ export function HomeView({ profile, appointmentTypes, providers, directory }: {
             </div>
             <p className="sf-home__facts">
               <span>{profile.locationName}{place ? `, ${place}` : ''}</span>
-              {profile.supportEmailHref && <a href={profile.supportEmailHref}>{profile.supportEmail}</a>}
+              {profile.supportEmailHref && <a className="sf-text-link" href={profile.supportEmailHref}>{profile.supportEmail}</a>}
             </p>
             <EmergencyNotice />
           </div>
@@ -113,7 +113,7 @@ export function HomeView({ profile, appointmentTypes, providers, directory }: {
                       {(lines.length > 0 || phoneHref) && (
                         <address>
                           {lines.map(line => <span key={line}>{line}</span>)}
-                          {phoneHref && <a href={phoneHref}>{facility.phone}</a>}
+                          {phoneHref && <a className="sf-text-link" href={phoneHref}>{facility.phone}</a>}
                         </address>
                       )}
                     </div>
