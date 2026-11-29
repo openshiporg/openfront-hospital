@@ -16,6 +16,13 @@ const statusTone: Record<string, WardTone> = {
 
 const sectionLabel = 'tabular-nums text-xs font-medium text-muted-foreground'
 
+/** 'pre_visit' reads as 'Pre-visit form'. */
+function formName(key?: string | null) {
+  const words = String(key || 'intake').replace(/[_-]+/g, ' ').trim()
+  const name = words === 'pre visit' ? 'Pre-visit' : words.charAt(0).toUpperCase() + words.slice(1)
+  return /form$/i.test(name) ? name : `${name} form`
+}
+
 function formatDateTime(value?: string | null, timeZone?: string | null) {
   if (!value) return 'Not scheduled'
   return `${new Intl.DateTimeFormat(undefined, {
@@ -25,7 +32,8 @@ function formatDateTime(value?: string | null, timeZone?: string | null) {
     hour: 'numeric',
     minute: '2-digit',
     timeZone: timeZone || 'UTC',
-  }).format(new Date(value))} (${timeZone || 'UTC'})`
+    timeZoneName: 'short',
+  }).format(new Date(value))}`
 }
 
 function prettyStatus(status: string) {
@@ -78,7 +86,7 @@ export function IntakeDetailsCard({ intake }: { intake: IntakeQueueItem }) {
               <span className="tabular-nums">{formatDateTime(intake.appointment?.startsAt, intake.appointment?.facility?.timeZone)}</span>
               <span>{intake.appointment?.provider?.displayName || 'No provider'}</span>
               <span>{intake.appointment?.appointmentType?.name || 'Visit'}</span>
-              <Code>{intake.templateKey || 'intake'}</Code>
+              <span>{formName(intake.templateKey)}</span>
             </div>
           </div>
 
