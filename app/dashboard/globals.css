@@ -190,3 +190,23 @@ h3.tiptap-heading + h2.tiptap-heading {
     display: none;
   }
 }
+
+/* Phones: every control a finger has to hit is at least 44px tall (and icon-only buttons 44px wide).
+   Sizes on a desktop are untouched. Tick boxes, switches and hidden inputs keep their own size. */
+@media (max-width: 767px) {
+  :is([data-slot="sidebar-inset"], [data-slot="sidebar"], [data-sidebar="sidebar"], [role="dialog"])
+    :is(button, [role="button"], [role="tab"], [role="combobox"], select, summary, a.inline-flex, a[data-slot="button"], [data-slot="breadcrumb-link"],
+        input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([aria-hidden="true"]):not(.sr-only))
+    :not([role="checkbox"]):not([role="switch"]):not([role="radio"]):not(.sr-only) {
+    min-height: 44px;
+  }
+  :is([data-slot="sidebar-inset"], [role="dialog"]) :is(button, [role="button"]):not([role="checkbox"]):not([role="switch"]):not([role="radio"]):not(.sr-only) {
+    min-width: 44px;
+  }
+  [data-slot="breadcrumb-link"], [data-slot="sidebar-inset"] summary {
+    display: inline-flex;
+    align-items: center;
+  }
+  [data-slot="sidebar-inset"] details > summary { display: flex; }
+  [data-assistant-floating] { min-width: 44px; min-height: 44px; }
+}

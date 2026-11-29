@@ -140,7 +140,7 @@ export function Sidebar({ adminMeta, user, onOpenDialog }: SidebarProps) {
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={isLinkActive('/dashboard')}>
-                <Link href="/dashboard" onClick={() => setOpenMobile(false)}>
+                <Link prefetch={false} href="/dashboard" onClick={() => setOpenMobile(false)}>
                   <Home className="h-4 w-4" />
                   <span>Dashboard</span>
                 </Link>
@@ -157,7 +157,7 @@ export function Sidebar({ adminMeta, user, onOpenDialog }: SidebarProps) {
             {standaloneItemsWithBasePath.map((item) => (
               <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton asChild isActive={isLinkActive(item.href)}>
-                  <Link href={item.href} onClick={() => setOpenMobile(false)}>
+                  <Link prefetch={false} href={item.href} onClick={() => setOpenMobile(false)}>
                     <item.icon className="h-4 w-4" />
                     <span>{item.title}</span>
                   </Link>
@@ -194,7 +194,7 @@ export function Sidebar({ adminMeta, user, onOpenDialog }: SidebarProps) {
                               asChild
                               isActive={isLinkActive(link.href)}
                             >
-                              <Link href={link.href} onClick={handleClick}>
+                              <Link prefetch={false} href={link.href} onClick={handleClick}>
                                 <span>{link.title}</span>
                               </Link>
                             </SidebarMenuSubButton>
@@ -214,7 +214,7 @@ export function Sidebar({ adminMeta, user, onOpenDialog }: SidebarProps) {
             {standaloneItemsWithBasePath.map((item) => (
               <SidebarMenuItem key={item.href}>
                 <SidebarMenuButton asChild isActive={isLinkActive(item.href)}>
-                  <Link href={item.href} onClick={() => setOpenMobile(false)}>
+                  <Link prefetch={false} href={item.href} onClick={() => setOpenMobile(false)}>
                     <item.icon className="h-4 w-4" />
                   </Link>
                 </SidebarMenuButton>
@@ -251,7 +251,7 @@ export function Sidebar({ adminMeta, user, onOpenDialog }: SidebarProps) {
                                 : ""
                             }
                           >
-                            <Link href={link.href} onClick={handleClick}>
+                            <Link prefetch={false} href={link.href} onClick={handleClick}>
                               <span>{link.title}</span>
                               {isLinkActive(link.href) && (
                                 <div className="ml-auto h-2 w-2 rounded-full bg-blue-600" />
@@ -298,7 +298,7 @@ export function Sidebar({ adminMeta, user, onOpenDialog }: SidebarProps) {
                             asChild
                             isActive={isLinkActive(link.href)}
                           >
-                            <Link href={link.href} onClick={handleClick}>
+                            <Link prefetch={false} href={link.href} onClick={handleClick}>
                               <span>{link.title}</span>
                             </Link>
                           </SidebarMenuSubButton>
@@ -341,7 +341,7 @@ export function Sidebar({ adminMeta, user, onOpenDialog }: SidebarProps) {
                               : ""
                           }
                         >
-                          <Link href={link.href} onClick={handleClick}>
+                          <Link prefetch={false} href={link.href} onClick={handleClick}>
                             <span>{link.title}</span>
                             {isLinkActive(link.href) && (
                               <div className="ml-auto h-2 w-2 rounded-full bg-blue-600" />

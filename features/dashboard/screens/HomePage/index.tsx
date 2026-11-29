@@ -28,7 +28,7 @@ function ListCard({ list, count, hideCreate = false }: ListCardProps) {
     <Card className={cn(
       'relative bg-gradient-to-bl from-background to-muted/80 shadow-xs hover:bg-muted transition-colors'
     )}>
-      <Link href={href}>
+      <Link prefetch={false} href={href}>
         <CardContent className="p-4">
           <h3 className="text-sm font-semibold text-foreground">
             {list.label}
@@ -46,6 +46,7 @@ function ListCard({ list, count, hideCreate = false }: ListCardProps) {
       
       {!hideCreate && !isSingleton && (
         <Link 
+          prefetch={false}
           href={`/dashboard/${list.path}/create`}
           className="absolute top-3 right-3"
         >
@@ -96,7 +97,7 @@ export async function HomePage() {
               const Icon = page.icon
               return (
                 <Card key={page.href} className="bg-gradient-to-bl from-background to-muted/80 shadow-xs hover:bg-muted transition-colors">
-                  <Link href={page.href} className="block h-full">
+                  <Link prefetch={false} href={page.href} className="block h-full">
                     <CardContent className="p-4">
                       <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
                         <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />{page.title}
