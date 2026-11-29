@@ -23,6 +23,9 @@ async function canUpdateCredential(
   return allowNonGlobal
 }
 
+// Columns kept only so old data is not dropped: never shown on a staff form.
+const HIDDEN_FIELD = { createView: { fieldMode: 'hidden' }, itemView: { fieldMode: 'hidden' }, listView: { fieldMode: 'hidden' } } as const
+
 export const User = list({
   access: {
     operation: {
@@ -128,16 +131,16 @@ export const User = list({
       defaultValue: 1,
       validation: { isRequired: true, min: 1 },
       access: { read: isSignedIn, create: permissions.canAccessAllClinicalData, update: () => false },
-      ui: { itemView: { fieldMode: 'read' } },
+      ui: { createView: { fieldMode: 'hidden' }, itemView: { fieldMode: 'read' } },
     }),
     // Retained only to avoid destructively dropping columns previously owned by
     // Keystone Auth. Repository-owned reset requests never read or write them.
-    passwordResetToken: text({ db: { isNullable: true }, access: { read: denyAll, create: denyAll, update: denyAll } }),
-    passwordResetIssuedAt: timestamp({ access: { read: denyAll, create: denyAll, update: denyAll } }),
-    passwordResetRedeemedAt: timestamp({ access: { read: denyAll, create: denyAll, update: denyAll } }),
+    passwordResetToken: text({ db: { isNullable: true }, access: { read: denyAll, create: denyAll, update: denyAll }, ui: HIDDEN_FIELD }),
+    passwordResetIssuedAt: timestamp({ access: { read: denyAll, create: denyAll, update: denyAll }, ui: HIDDEN_FIELD }),
+    passwordResetRedeemedAt: timestamp({ access: { read: denyAll, create: denyAll, update: denyAll }, ui: HIDDEN_FIELD }),
     // Set only by the patient account's email confirmation (a sudo write). Visits are shown to an account only after
     // it has proved it controls the mailbox the visits were requested with.
-    emailVerifiedAt: timestamp({ access: { read: isSignedIn, create: denyAll, update: denyAll }, ui: { itemView: { fieldMode: 'read' } } }),
+    emailVerifiedAt: timestamp({ access: { read: isSignedIn, create: denyAll, update: denyAll }, ui: { createView: { fieldMode: 'hidden' }, itemView: { fieldMode: 'read' } } }),
     role: relationship({
       ref: 'Role.assignedTo',
       access: {

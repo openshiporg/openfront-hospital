@@ -219,7 +219,9 @@ export function ListTable({
   };
 
   // Convert Set to Array for rendering
-  const selectedFieldsArray = Array.from(selectedFields);
+  // The record id is fetched for links but is not a column staff read, unless it is the only field there is.
+  const allSelected = Array.from(selectedFields);
+  const selectedFieldsArray = allSelected.length > 1 ? allSelected.filter((key) => key !== 'id') : allSelected;
 
   return (
     <div className="relative">

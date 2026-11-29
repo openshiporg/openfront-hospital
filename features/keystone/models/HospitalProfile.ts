@@ -26,10 +26,10 @@ export const HospitalProfile = list({
   ui: {
     hideCreate: args => !permissions.canManageOnboarding(args),
     hideDelete: true,
-    listView: { initialColumns: ['name', 'shortName', 'status', 'profileKey'] },
+    listView: { initialColumns: ['name', 'shortName', 'status'] },
   },
   fields: {
-    profileKey: text({ isIndexed: 'unique', validation: { isRequired: true }, defaultValue: 'primary' }),
+    profileKey: text({ isIndexed: 'unique', validation: { isRequired: true }, defaultValue: 'primary', ui: { createView: { fieldMode: 'hidden' }, itemView: { fieldMode: 'hidden' }, listView: { fieldMode: 'hidden' } } }),
     status: select({
       type: 'string',
       options: [
@@ -43,6 +43,8 @@ export const HospitalProfile = list({
     shortName: text({ validation: { isRequired: true } }),
     logoIcon: text({
       db: { isNullable: true }, defaultValue: DEFAULT_STORE_LOGO_ICON,
+      // The logo is picked on Storefront settings; the raw drawing code is not shown on the record form.
+      ui: { createView: { fieldMode: 'hidden' }, itemView: { fieldMode: 'hidden' }, listView: { fieldMode: 'hidden' } },
       hooks: {
         resolveInput: ({ resolvedData, fieldKey }) => {
           const value = resolvedData[fieldKey]
