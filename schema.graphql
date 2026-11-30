@@ -6334,6 +6334,7 @@ type PatientBill {
   refundedAmountCents: Int!
   currency: String!
   facilityName: String!
+  facilityTimeZone: String!
   createdAt: DateTime!
   paidAt: DateTime
 }

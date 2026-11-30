@@ -123,7 +123,7 @@ export async function myPatientAppointments(_root: unknown, _args: unknown, cont
   // The patient's own bills, matched the same way as their visits, so a paid bill can be found again.
   const payments = await prisma.patientPayment.findMany({
     where: { status: { in: ['pending', 'succeeded', 'refunded'] }, OR: [{ patient: { userId: user.id } }, { patient: { email: { equals: user.email, mode: 'insensitive' } } }] },
-    include: { facility: { select: { name: true } } },
+    include: { facility: { select: { name: true, timeZone: true } } },
     orderBy: { createdAt: 'desc' },
     take: 50,
   })
@@ -134,6 +134,7 @@ export async function myPatientAppointments(_root: unknown, _args: unknown, cont
     refundedAmountCents: payment.refundedAmountCents || 0,
     currency: payment.currency,
     facilityName: payment.facility?.name || '',
+    facilityTimeZone: payment.facility?.timeZone || 'UTC',
     createdAt: payment.createdAt,
     paidAt: payment.receivedAt || null,
   }))

@@ -43,10 +43,11 @@ const BILL: Record<string, [string, string]> = { pending: ['Due', 'warn'], succe
 
 function BillRow({ bill }: { bill: PatientBillView }) {
   const [label, tone] = BILL[bill.status] ?? [bill.status, 'warn']
-  const day = (value: string) => new Date(value).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+  // Same answer on the server and in the browser: fixed language, the clinic's own time zone.
+  const day = (value: string) => new Date(value).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: bill.facilityTimeZone || 'UTC' })
   return <li className="sf-visit">
     <div>
-      <div className="sf-visit__name">{(bill.amountCents / 100).toLocaleString(undefined, { style: 'currency', currency: bill.currency })}{bill.facilityName ? ` · ${bill.facilityName}` : ''}</div>
+      <div className="sf-visit__name">{(bill.amountCents / 100).toLocaleString('en-US', { style: 'currency', currency: bill.currency })}{bill.facilityName ? ` · ${bill.facilityName}` : ''}</div>
       <div className="sf-visit__meta">
         <span><span aria-hidden="true" className={`sf-dot sf-dot--${tone}`} /> {label}</span>
         <span>{bill.paidAt ? `Paid ${day(bill.paidAt)}` : `Billed ${day(bill.createdAt)}`}</span>
@@ -70,7 +71,7 @@ function SignedIn({ data }: { data: PatientAppointments }) {
       <section style={{ marginTop: '2.5rem' }} aria-labelledby="upcoming">
         <h2 id="upcoming" className="sf-display sf-display--section">Upcoming</h2>
         {data.upcoming.length ? <ul className="sf-visits" style={{ marginTop: '1rem' }}>{data.upcoming.map(v => <VisitRow key={v.appointmentNumber} visit={v} />)}</ul>
-          : <p style={{ marginTop: '.75rem' }}>No upcoming visits. <Link href="/book">Request a visit</Link>.</p>}
+          : <p style={{ marginTop: '.75rem' }}>No upcoming visits. <Link className="sf-text-link" href="/book">Request a visit</Link>.</p>}
       </section>
       {data.past.length > 0 && <section style={{ marginTop: '2.5rem' }} aria-labelledby="past">
         <h2 id="past" className="sf-display sf-display--section">Past and cancelled</h2>
