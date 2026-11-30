@@ -70,7 +70,13 @@ interface CellProps {
 }
 
 // Viewer's browser zone with a short label. Empty until mounted so SSR/hydration match.
-export function formatTimestamp(date: Date, timeZone?: string | null, mounted = true) {
+/** Birth dates are calendar days stored at midnight UTC: read and pick them in UTC, with no time, so they never move a day. */
+export function isCalendarDayField(path?: string) {
+  return /birth/i.test(String(path || ''))
+}
+
+export function formatTimestamp(date: Date, timeZone?: string | null, mounted = true, dayOnly = false) {
+  if (dayOnly) return formatInZone(date, 'UTC', 'date')
   return mounted ? formatInZone(date, timeZone, 'datetime') : ''
 }
 
@@ -117,7 +123,8 @@ export function Field({
     ? validate(value, field.fieldMeta, isRequired, field.label)
     : undefined
 
-  const timeZone = undefined
+  const dayOnly = isCalendarDayField(field.path)
+  const timeZone = dayOnly ? 'UTC' : undefined
   const mounted = useIsMounted()
   const dateValue = value.value ? new Date(value.value) : undefined
   const inputId = `field-${field.path}`
@@ -135,7 +142,7 @@ export function Field({
           tabIndex={-1}
           value={
             dateValue
-              ? formatTimestamp(dateValue, timeZone, mounted)
+              ? formatTimestamp(dateValue, timeZone, mounted, dayOnly)
               : 'yyyy-mm-dd --:--:--'
           }
           className="bg-muted cursor-default"
@@ -167,7 +174,7 @@ export function Field({
             onBlur={() => setDirty(true)}
           >
             <CalendarIcon className="mr-2 h-4 w-4" />
-            {dateValue ? formatTimestamp(dateValue, timeZone, mounted) : <span>Pick a date and time</span>}
+            {dateValue ? formatTimestamp(dateValue, timeZone, mounted, dayOnly) : <span>Pick a date and time</span>}
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="start">
@@ -186,7 +193,7 @@ export function Field({
             }}
             initialFocus
           />
-          {dateValue && (
+          {dateValue && !dayOnly && (
             <div className="p-3 border-t">
               <Label className="text-sm">Time</Label>
               <Input
@@ -218,25 +225,27 @@ export function Field({
 }
 
 export function Cell({ item, field }: CellProps) {
-  const timeZone = undefined
+  const dayOnly = isCalendarDayField(field.path)
+  const timeZone = dayOnly ? 'UTC' : undefined
   const mounted = useIsMounted()
   const value = item[field.path]
   return (
     <span className="text-sm">
-      {value ? formatTimestamp(new Date(value), timeZone, mounted) : <span className="text-muted-foreground">—</span>}
+      {value ? formatTimestamp(new Date(value), timeZone, mounted, dayOnly) : <span className="text-muted-foreground">—</span>}
     </span>
   )
 }
 
 export function CardValue({ item, field }: CellProps) {
-  const timeZone = undefined
+  const dayOnly = isCalendarDayField(field.path)
+  const timeZone = dayOnly ? 'UTC' : undefined
   const mounted = useIsMounted()
   const value = item[field.path]
   return (
     <div>
       <div className="text-sm font-medium">{field.label}</div>
       <div className="text-sm text-muted-foreground">
-        {value ? formatTimestamp(new Date(value), timeZone, mounted) : '—'}
+        {value ? formatTimestamp(new Date(value), timeZone, mounted, dayOnly) : '—'}
       </div>
     </div>
   )
@@ -276,7 +285,8 @@ export function controller(config: FieldControllerConfig<TimestampFieldMeta>): F
     filter: {
       Filter: ({ value, onChange, type, autoFocus }: any) => {
         const [isDirty, setDirty] = useState(false)
-        const timeZone = undefined
+        const dayOnly = isCalendarDayField(config.path)
+        const timeZone = dayOnly ? 'UTC' : undefined
   const mounted = useIsMounted()
 
         if (type === 'empty' || type === 'not_empty') return null
@@ -295,7 +305,7 @@ export function controller(config: FieldControllerConfig<TimestampFieldMeta>): F
                 onBlur={() => setDirty(true)}
               >
                 <CalendarIcon className="mr-2 h-4 w-4" />
-                {dateValue ? formatTimestamp(dateValue, timeZone, mounted) : <span>Pick a date and time</span>}
+                {dateValue ? formatTimestamp(dateValue, timeZone, mounted, dayOnly) : <span>Pick a date and time</span>}
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="start">
