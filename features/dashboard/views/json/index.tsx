@@ -4,8 +4,8 @@
 
 import React from 'react'
 import { Textarea } from '@/components/ui/textarea'
+import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Badge } from '@/components/ui/badge'
 import { FieldContainer } from '@/components/ui/field-container'
 import { FieldLabel } from '@/components/ui/field-label'
 import { FieldDescription } from '@/components/ui/field-description'
@@ -33,6 +33,27 @@ interface CellProps {
   value?: any
 }
 
+/** Shapes staff fill in as named boxes instead of code. Field path -> the keys and their labels. */
+const KNOWN_SHAPES: Record<string, Array<[string, string]>> = {
+  insuranceSummary: [['payer', 'Insurance company'], ['memberId', 'Member ID']],
+}
+
+const humanize = (key: string) => key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').replace(/^./, c => c.toUpperCase())
+
+/** A flat object of words and numbers is shown as named boxes; anything else stays as text. */
+function flatShape(path: string, value: string): Array<[string, string]> | null {
+  let parsed: unknown = null
+  if (value.trim()) {
+    try { parsed = JSON.parse(value) } catch { return null }
+  }
+  if (parsed == null) return KNOWN_SHAPES[path] ?? null
+  if (typeof parsed !== 'object' || Array.isArray(parsed)) return null
+  const entries = Object.entries(parsed as Record<string, unknown>)
+  if (!entries.length || entries.some(([, v]) => v != null && typeof v !== 'string' && typeof v !== 'number')) return null
+  const known = new Map(KNOWN_SHAPES[path] ?? [])
+  return entries.map(([key]) => [key, known.get(key) ?? humanize(key)])
+}
+
 export function Field({
   field,
   value,
@@ -41,7 +62,39 @@ export function Field({
   forceValidation,
 }: JSONFieldProps) {
   const isReadOnly = onChange === undefined
-  const errorMessage = forceValidation ? 'Invalid JSON' : undefined
+  const errorMessage = forceValidation ? 'Check this field: it could not be read.' : undefined
+  const shape = flatShape(field.path, value)
+
+  if (shape) {
+    let current: Record<string, unknown> = {}
+    try { current = value.trim() ? JSON.parse(value) : {} } catch { current = {} }
+    const set = (key: string, next: string) => {
+      const updated: Record<string, unknown> = { ...current, [key]: next }
+      const empty = Object.values(updated).every(v => v == null || v === '')
+      onChange?.(empty ? '' : JSON.stringify(updated, null, 2))
+    }
+    return (
+      <FieldContainer>
+        <FieldLabel>{field.label}</FieldLabel>
+        {field.description && <FieldDescription>{field.description}</FieldDescription>}
+        <div className="grid gap-3 sm:grid-cols-2">
+          {shape.map(([key, label], index) => (
+            <div key={key} className="grid gap-1">
+              <Label htmlFor={`field-${field.path}-${key}`} className="text-xs text-muted-foreground">{label}</Label>
+              <Input
+                id={`field-${field.path}-${key}`}
+                autoFocus={autoFocus && index === 0}
+                readOnly={isReadOnly}
+                value={current[key] == null ? '' : String(current[key])}
+                onChange={(e) => set(key, e.target.value)}
+              />
+            </div>
+          ))}
+        </div>
+        {errorMessage && <div className="text-sm text-red-600" role="alert">{errorMessage}</div>}
+      </FieldContainer>
+    )
+  }
 
   return (
     <FieldContainer>
@@ -59,13 +112,22 @@ export function Field({
         value={value}
         className={`font-mono text-sm ${errorMessage ? 'border-red-500' : ''}`}
         rows={8}
-        placeholder={`{\n  "key": "value"\n}`}
       />
       {errorMessage && (
         <div className="text-sm text-red-600" role="alert">{errorMessage}</div>
       )}
     </FieldContainer>
   )
+}
+
+/** 'Insurance company: Blue Shield · Member ID: X' for a flat object; compact text otherwise. */
+function readable(value: unknown, path = ''): string {
+  if (value && typeof value === 'object' && !Array.isArray(value)) {
+    const known = new Map(KNOWN_SHAPES[path] ?? [])
+    const parts = Object.entries(value as Record<string, unknown>).filter(([, v]) => v != null && typeof v !== 'object').map(([k, v]) => `${known.get(k) ?? humanize(k)}: ${v}`)
+    if (parts.length === Object.keys(value as object).length) return parts.join(' · ')
+  }
+  return JSON.stringify(value)
 }
 
 export function Cell({ item, field, value }: CellProps) {
@@ -75,7 +137,7 @@ export function Cell({ item, field, value }: CellProps) {
       {fieldValue ? (
         <>
           <span className="text-sm font-mono text-muted-foreground truncate max-w-32">
-            {JSON.stringify(fieldValue)}
+            {readable(fieldValue, field.path)}
           </span>
         </>
       ) : (
@@ -90,18 +152,7 @@ export function CardValue({ item, field }: CellProps) {
   return (
     <div>
       <div className="text-sm font-medium">{field.label}</div>
-      <div className="text-sm text-muted-foreground">
-        {value ? (
-          <div className="space-y-1">
-            <Badge variant="secondary" className="text-xs">JSON</Badge>
-            <pre className="text-xs font-mono bg-muted p-2 rounded overflow-auto max-h-32">
-              {JSON.stringify(value, null, 2)}
-            </pre>
-          </div>
-        ) : (
-          '—'
-        )}
-      </div>
+      <div className="text-sm text-muted-foreground">{value ? readable(value, field.path) : '—'}</div>
     </div>
   )
 }

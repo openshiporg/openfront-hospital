@@ -30,7 +30,6 @@ import { Badge } from '@/components/ui/badge'
 import {
   AlertCircle,
   Check,
-  Copy,
   Loader2,
   Undo2,
   X,
@@ -373,12 +372,6 @@ export function ItemPageClient({ list, item, itemId }: ItemPageClientProps) {
   const pageLabel = (item[list.labelField] || item.id || itemId) as string
   const pageTitle = list.isSingleton || typeof pageLabel !== 'string' ? list.label : pageLabel
 
-  // Copy ID to clipboard handler
-  const handleCopyId = useCallback(() => {
-    navigator.clipboard.writeText(itemId)
-    toast.success('ID copied to clipboard')
-  }, [itemId])
-
   // Split fields by position for sidebar/main layout
   const fieldsSplit = useMemo(() => {
     const sidebarFields: Record<string, any> = {}
@@ -475,33 +468,6 @@ export function ItemPageClient({ list, item, itemId }: ItemPageClientProps) {
                 >
                   {pageLabel}
                 </h1>
-                <div className="mt-6">
-                  <div className="relative border rounded-md bg-muted/40 transition-all">
-                    <div className="p-1 flex items-center gap-3">
-                      <div className="flex gap-3 flex-1 min-w-0">
-                        <div className="flex-shrink-0">
-                          <div className="py-0.5 text-[12px] font-medium text-muted-foreground">
-                            ID
-                          </div>
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="text-sm font-mono truncate">
-                            {itemId}
-                          </div>
-                        </div>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="rounded-sm h-6 w-6 flex-shrink-0"
-                        onClick={handleCopyId}
-                      >
-                        <Copy className="size-3" />
-                        <span className="sr-only">Copy ID</span>
-                      </Button>
-                    </div>
-                  </div>
-                </div>
               </div>
 
               {/* Sidebar Fields */}

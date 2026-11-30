@@ -79,8 +79,9 @@ export const HospitalProfile = list({
       if (value && !publicPhoneHref(value)) addValidationError('Scheduling phone must be a dialable number with an optional extension')
     } } }),
     supportEmail: text(),
+    // Site photo paths, set by onboarding; not edited on the record form.
     media: json({
-      ui: { description: 'Canonical public /images/ paths only. Never store credentials, patient data, or remote URLs.' },
+      ui: { createView: { fieldMode: 'hidden' }, itemView: { fieldMode: 'hidden' }, listView: { fieldMode: 'hidden' } },
     }),
     ...trackingFields,
   },
