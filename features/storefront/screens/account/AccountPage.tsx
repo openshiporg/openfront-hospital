@@ -64,7 +64,7 @@ function SignedIn({ data }: { data: PatientAppointments }) {
     <h1 className="sf-display sf-display--page">Your visits</h1>
     <p className="sf-muted" style={{ marginTop: '.5rem', overflowWrap: 'anywhere' }}>Signed in as {data.name} · {data.email}</p>
     {!data.emailConfirmed ? <div className="sf-notice sf-notice--warn" style={{ marginTop: '2rem', display: 'grid', gap: '.75rem' }}>
-      <span>Confirm your email to see your visits. We sent a link to {data.email}. Your visits are the ones requested with this address.</span>
+      <span>Confirm your email to see your visits. The link goes to {data.email}. Your visits are the ones requested with this address.</span>
       <div className="sf-form-actions"><button className="sf-pill" type="button" onClick={async () => { const r = await resendConfirmationAction(); setResent(r.ok ? 'Sent. Check your inbox.' : r.error) }}>Send the link again</button></div>
       {resent && <span role="status">{resent}</span>}
     </div> : <>

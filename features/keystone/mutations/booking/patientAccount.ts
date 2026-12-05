@@ -49,14 +49,17 @@ export async function registerPatientAccount(_root: unknown, args: RegisterArgs,
   return { ok: true }
 }
 
-async function sendConfirmation(prisma: any, user: { id: string; email: string; name: string }) {
+/** Returns whether the email actually went out, so the page never says "Sent" when it was not. */
+async function sendConfirmation(prisma: any, user: { id: string; email: string; name: string }): Promise<boolean> {
   try {
     const { sendAccountConfirmEmail } = await import('../../lib/mail')
     const profile = await prisma.hospitalProfile.findFirst({ where: { profileKey: 'primary', status: 'active' }, select: { name: true } })
     const result = await sendAccountConfirmEmail(user.email, { name: user.name, facilityName: profile?.name || 'Your care team', token: createAccountConfirmToken(user.id, user.email) })
     if (!result.sent) console.error(JSON.stringify({ component: 'patient-account', status: 'confirm_email_failed', error: result.error }))
+    return result.sent
   } catch (error) {
     console.error(JSON.stringify({ component: 'patient-account', status: 'confirm_email_failed', error: error instanceof Error ? error.message : String(error) }))
+    return false
   }
 }
 
@@ -77,7 +80,7 @@ export async function resendPatientAccountConfirmation(_root: unknown, _args: un
   if (user.emailVerifiedAt) return { ok: true }
   const prisma = context.sudo().prisma as any
   if (!await consumeSharedRateLimit(prisma, 'patient-confirm-resend', user.id, process.env.NODE_ENV === 'production' ? 3 : 100, new Date(), 60 * 60)) throw new HospitalRefusal('Too many emails sent. Try again later.')
-  await sendConfirmation(prisma, user)
+  if (!await sendConfirmation(prisma, user)) throw new HospitalRefusal('The email could not be sent right now. Try again in a few minutes, or call the practice.')
   return { ok: true }
 }
 
