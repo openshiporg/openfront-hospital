@@ -45,7 +45,8 @@ export async function getFacilityList(filters: FacilityFilters) {
   })
 }
 
-export const STRUCTURE_LIMITS = { departments: 100, wards: 200, rooms: 500, beds: 1000 } as const
+// At most 100 each: the GraphQL cost cap (30000) refuses the whole page above that, and the page says "Showing N of M" when there are more.
+export const STRUCTURE_LIMITS = { departments: 100, wards: 100, rooms: 100, beds: 100 } as const
 
 export async function getFacilityStructure(id: string) {
   const inFacility = { facilities: { some: { id: { equals: id } } } }
