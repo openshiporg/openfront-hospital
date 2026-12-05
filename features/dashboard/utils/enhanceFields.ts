@@ -7,6 +7,13 @@ import { getFieldViews } from '../views/registry'
 
 const expectedExports = new Set(['Field', 'controller'])
 
+/** Bookkeeping the server writes for its own audit trail. Staff never read or type these, so they are kept out of
+ * list columns, record pages and create forms (a create form still shows one if the model makes it required). */
+const SYSTEM_FIELD_PATHS = new Set([
+  'transitionVersion', 'operationKeyHash', 'requestHash', 'actorReference', 'installation',
+  'idempotencyKey', 'idempotencyKeyHash', 'evidenceHash', 'sourceRequestHash',
+])
+
 export function enhanceFields(rawFields: Record<string, any>, listKey: string) {
   const enhancedFields: Record<string, any> = {}
   
@@ -44,20 +51,21 @@ export function enhanceFields(rawFields: Record<string, any>, listKey: string) {
         }
       }
 
+      const system = SYSTEM_FIELD_PATHS.has(fieldPath)
       // Create enhanced field exactly like Keystone
       enhancedFields[fieldPath] = {
         ...field,
         createView: {
-          fieldMode: field.createView?.fieldMode ?? null,
+          fieldMode: system && !field.createView?.isRequired ? 'hidden' : field.createView?.fieldMode ?? null,
           isRequired: field.createView?.isRequired ?? false,
         },
         itemView: {
-          fieldMode: field.itemView?.fieldMode ?? null,
+          fieldMode: system ? 'hidden' : field.itemView?.fieldMode ?? null,
           fieldPosition: field.itemView?.fieldPosition ?? null,
           isRequired: field.itemView?.isRequired ?? false,
         },
         listView: {
-          fieldMode: field.listView?.fieldMode ?? null,
+          fieldMode: system ? 'hidden' : field.listView?.fieldMode ?? null,
         },
         graphql: {
           isNonNull: field.isNonNull || [],

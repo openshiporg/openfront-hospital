@@ -28,6 +28,7 @@ export const Encounter = list({
   },
   graphql: { omit: { create: true, update: true, delete: true } },
   ui: {
+    labelField: 'encounterNumber',
     hideDelete: true,
     listView: { initialColumns: ['encounterNumber', 'status', 'patient', 'provider', 'facility'] },
   },

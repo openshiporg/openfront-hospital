@@ -4,6 +4,9 @@ import { integer, text, relationship, select, timestamp, json, virtual } from '@
 import { denyAccess, isSignedIn, permissions, rules } from '../access'
 import { trackingFields } from './trackingFields'
 
+/** "in_progress" -> "In progress" for record labels staff read. */
+const statusWords = (value?: unknown) => String(value || '').replace(/_/g, ' ').replace(/^./, c => c.toUpperCase())
+
 export const IntakeForm = list({
   db: {
     extendPrismaSchema(schema) {
@@ -105,7 +108,7 @@ export const IntakeForm = list({
       field: graphql.field({
         type: graphql.String,
         resolve(item) {
-          return `${item.title || 'Intake'} • ${item.status || 'not_sent'}`
+          return `${item.title || 'Intake'} · ${statusWords(item.status === 'not_sent' ? 'link ready' : item.status || 'link ready')}`
         },
       }),
     }),

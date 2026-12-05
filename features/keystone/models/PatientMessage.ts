@@ -6,6 +6,9 @@ import { denyAccess, isSignedIn, permissions, rules } from '../access'
 const denyMutation = () => false
 import { trackingFields } from './trackingFields'
 
+/** "in_progress" -> "In progress" for record labels staff read. */
+const statusWords = (value?: unknown) => String(value || '').replace(/_/g, ' ').replace(/^./, c => c.toUpperCase())
+
 export const PatientMessage = list({
   db: {
     extendPrismaSchema(schema) {
@@ -105,7 +108,7 @@ export const PatientMessage = list({
       field: graphql.field({
         type: graphql.String,
         resolve(item) {
-          return `${item.channel || 'message'} • ${item.status || 'draft'}`
+          return `${statusWords(item.channel || 'message')} · ${statusWords(item.status || 'draft')}`
         },
       }),
     }),

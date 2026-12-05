@@ -11,7 +11,7 @@ export const ClinicalDocument = list({
     .replace(/author\s+Provider\?/, 'author Provider').replace(/authorId\s+String\?/, 'authorId String') } },
   access: { operation: { query: isSignedIn, create: denyAccess, update: denyAccess, delete: denyAccess }, filter: { query: rules.canReadClinicalDocuments } },
   graphql: { omit: { create: true, update: true, delete: true } },
-  ui: { hideCreate: true, hideDelete: true, listView: { initialColumns: ['documentNumber', 'version', 'status', 'documentType', 'patient', 'encounter'] } },
+  ui: { labelField: 'documentNumber', hideCreate: true, hideDelete: true, listView: { initialColumns: ['documentNumber', 'version', 'status', 'documentType', 'patient', 'encounter'] } },
   fields: {
     documentNumber: text({ isIndexed: 'unique', validation: { isRequired: true } }), version: integer({ defaultValue: 1, validation: { isRequired: true, min: 1 } }),
     status: select({ type: 'string', options: [{ label: 'Draft', value: 'draft' }, { label: 'Signed', value: 'signed' }, { label: 'Amended', value: 'amended' }, { label: 'Entered in error', value: 'entered_in_error' }], defaultValue: 'draft', validation: { isRequired: true } }),

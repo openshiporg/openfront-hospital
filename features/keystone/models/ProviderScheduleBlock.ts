@@ -4,6 +4,9 @@ import { text, relationship, select, timestamp, integer, virtual } from '@keysto
 import { denyAccess, isSignedIn, permissions, rules } from '../access'
 import { trackingFields } from './trackingFields'
 
+/** "in_progress" -> "In progress" for record labels staff read. */
+const statusWords = (value?: unknown) => String(value || '').replace(/_/g, ' ').replace(/^./, c => c.toUpperCase())
+
 export const ProviderScheduleBlock = list({
   db: {
     extendPrismaSchema(schema) {
@@ -92,8 +95,14 @@ export const ProviderScheduleBlock = list({
     scheduleLabel: virtual({
       field: graphql.field({
         type: graphql.String,
-        resolve(item) {
-          return `${item.blockType || 'schedule'} • ${item.startsAt || ''}`
+        async resolve(item, _args, context) {
+          // "Available · Thu, Dec 3, 9:00 AM PST" in the clinic's own time zone, not a raw timestamp.
+          const facility = item.facilityId ? await context.sudo().prisma.facility.findUnique({ where: { id: item.facilityId }, select: { timeZone: true } }) : null
+          let when = ''
+          if (item.startsAt) {
+            try { when = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: facility?.timeZone || 'UTC', timeZoneName: 'short' }).format(new Date(item.startsAt as string | Date)) } catch { when = new Date(item.startsAt as string | Date).toUTCString() }
+          }
+          return [statusWords(item.blockType || 'schedule'), when].filter(Boolean).join(' · ')
         },
       }),
     }),

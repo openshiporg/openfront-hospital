@@ -68,7 +68,7 @@ function FieldSelectionContent({
   const selectedFieldsForUI = new Set([...currentSelectedFields].filter(f => f !== 'id'))
 
   const fields = Object.entries(listMeta.fields)
-    .filter(([path]) => path !== 'id') // Don't show id field in UI
+    .filter(([path, field]) => path !== 'id' && (field as any).listView?.fieldMode !== 'hidden') // No id or hidden bookkeeping columns
     .map(([path, field]) => ({
       value: path,
       label: field.label,

@@ -40,7 +40,7 @@ function humanize(value?: string | null) {
 
 function formatDateTime(value?: string | null, timeZone?: string | null) {
   if (!value) return 'Time not recorded'
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat('en-US', {
     timeZone: timeZone || 'UTC',
     month: 'short',
     day: 'numeric',
@@ -185,7 +185,7 @@ export async function AuditPage(props: { searchParams: Promise<Record<string, st
                     {events.data.clinicalAuditLogs.map(row => (
                       <BoardRow
                         key={row.id}
-                        title={<Code className="text-[13px] text-foreground">{row.eventType || 'unknown'}</Code>}
+                        title={<span className="text-[13px] font-medium text-foreground" title={row.eventType || undefined}>{humanize(row.eventType)}</span>}
                         meta={<>
                           <span className="tabular-nums">{formatDateTime(row.occurredAt, row.facility?.timeZone)}</span>
                           <span>Actor: {humanize(row.actorType)}</span>
@@ -229,7 +229,7 @@ export async function AuditPage(props: { searchParams: Promise<Record<string, st
                           <span className="tabular-nums">v{row.fromVersion ?? '?'} → v{row.toVersion ?? '?'}</span>
                           {row.facility?.name && <span>{row.facility.name}</span>}
                           {row.patient && <Link href={`/dashboard/platform/patients/${row.patient.id}`} className={linkClass}>{row.patient.displayName || 'Patient chart'}</Link>}
-                          {row.auditLog?.eventType && <Code>{row.auditLog.eventType}</Code>}
+                          {row.auditLog?.eventType && <span title={row.auditLog.eventType}>{humanize(row.auditLog.eventType)}</span>}
                         </>}
                         aside={
                           <span className="inline-flex items-baseline gap-1.5">

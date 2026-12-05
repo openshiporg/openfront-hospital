@@ -1,5 +1,5 @@
-import { list } from '@keystone-6/core'
-import { integer, relationship, select, text, timestamp } from '@keystone-6/core/fields'
+import { graphql, list } from '@keystone-6/core'
+import { integer, relationship, select, text, timestamp, virtual } from '@keystone-6/core/fields'
 import { denyAccess, isSignedIn, permissions, rules } from '../access'
 import { trackingFields } from './trackingFields'
 
@@ -10,7 +10,7 @@ export const PatientRefund = list({
     .replace(/payment\s+PatientPayment\?/, 'payment PatientPayment').replace(/paymentId\s+String\?/, 'paymentId String') } },
   access: { operation: { query: isSignedIn, create: denyAccess, update: denyAccess, delete: denyAccess }, filter: { query: rules.canReadBillingRecords } },
   graphql: { omit: { create: true, update: true, delete: true } },
-  ui: { hideCreate: true, hideDelete: true, listView: { initialColumns: ['refundNumber', 'status', 'amountCents', 'payment', 'patient'] } },
+  ui: { labelField: 'refundNumber', hideCreate: true, hideDelete: true, listView: { initialColumns: ['refundNumber', 'status', 'amount', 'payment', 'patient'] } },
   fields: {
     refundNumber: text({ isIndexed: 'unique', validation: { isRequired: true } }),
     status: select({ type: 'string', options: [
@@ -22,7 +22,11 @@ export const PatientRefund = list({
     requestHash: text({ access: { read: permissions.canAccessAllClinicalData }, validation: { isRequired: true } }),
     actorReference: text({ access: { read: permissions.canReadAuditMetadata }, validation: { isRequired: true } }),
     facility: relationship({ ref: 'Facility' }), patient: relationship({ ref: 'Patient' }), payment: relationship({ ref: 'PatientPayment' }), installation: relationship({ ref: 'IntegrationInstallation' }),
-    amountCents: integer({ validation: { isRequired: true, min: 1 }, access: { read: permissions.canManageBilling } }),
+    amount: virtual({
+      access: { read: permissions.canManageBilling },
+      field: graphql.field({ type: graphql.String, resolve: item => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(item.amountCents || 0) / 100) }),
+    }),
+    amountCents: integer({ validation: { isRequired: true, min: 1 }, access: { read: permissions.canManageBilling }, ui: { itemView: { fieldMode: 'hidden' }, listView: { fieldMode: 'hidden' } } }),
     reasonCode: text({ validation: { isRequired: true } }), externalReference: text({ access: { read: permissions.canManageBilling } }),
     completedAt: timestamp(), failedAt: timestamp(), ...trackingFields,
   },

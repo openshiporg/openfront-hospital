@@ -11,7 +11,7 @@ export const PatientPayment = list({
     .replace(/providerPaymentId\s+String\s+@default\(""\)/, 'providerPaymentId String? @unique') } },
   access: { operation: { query: isSignedIn, create: denyAccess, update: denyAccess, delete: denyAccess }, filter: { query: rules.canReadBillingRecords } },
   graphql: { omit: { create: true, update: true, delete: true } },
-  ui: { hideCreate: true, hideDelete: true, listView: { initialColumns: ['paymentNumber', 'status', 'amount', 'method', 'patient', 'facility'] } },
+  ui: { labelField: 'paymentNumber', hideCreate: true, hideDelete: true, listView: { initialColumns: ['paymentNumber', 'status', 'amount', 'method', 'patient', 'facility'] } },
   fields: {
     paymentNumber: text({ isIndexed: 'unique', validation: { isRequired: true } }),
     status: select({ type: 'string', options: [
@@ -27,7 +27,7 @@ export const PatientPayment = list({
       access: { read: permissions.canManageBilling },
       field: graphql.field({ type: graphql.String, resolve: item => new Intl.NumberFormat('en-US', { style: 'currency', currency: String(item.currency || 'USD') }).format(Number(item.amountCents || 0) / 100) }),
     }),
-    amountCents: integer({ validation: { isRequired: true, min: 1 }, access: { read: permissions.canManageBilling } }),
+    amountCents: integer({ validation: { isRequired: true, min: 1 }, access: { read: permissions.canManageBilling }, ui: { itemView: { fieldMode: 'hidden' }, listView: { fieldMode: 'hidden' } } }),
     refundedAmountCents: integer({ defaultValue: 0, validation: { isRequired: true, min: 0 }, access: { read: permissions.canManageBilling } }),
     currency: text({ defaultValue: 'USD', validation: { isRequired: true } }),
     method: select({ type: 'string', options: [

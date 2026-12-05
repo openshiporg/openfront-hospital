@@ -1,9 +1,10 @@
-import { list } from '@keystone-6/core'
-import { json, relationship, select, text } from '@keystone-6/core/fields'
+import { graphql, list } from '@keystone-6/core'
+import { json, relationship, select, text, virtual } from '@keystone-6/core/fields'
 
 import { isSignedIn, permissions, rules } from '../access'
 import { assertIanaTimeZone } from '../mutations/scheduling/facilityTime'
 import { trackingFields } from './trackingFields'
+import { formatTimeZoneLabel } from '../../storefront/lib/facilityTime'
 
 export const Facility = list({
   access: {
@@ -28,7 +29,7 @@ export const Facility = list({
       ...(resolvedData.timeZone !== undefined ? { timeZone: assertIanaTimeZone(resolvedData.timeZone) } : {}),
     }),
   },
-  ui: { hideCreate: args => !permissions.canAccessAllClinicalData(args), listView: { initialColumns: ['name', 'facilityType', 'status', 'timeZone', 'city'] } },
+  ui: { hideCreate: args => !permissions.canAccessAllClinicalData(args), listView: { initialColumns: ['name', 'facilityType', 'status', 'timeZoneName', 'city'] } },
   fields: {
     name: text({ validation: { isRequired: true } }),
     slug: text({ isIndexed: 'unique', validation: { isRequired: true } }),
@@ -61,6 +62,11 @@ export const Facility = list({
       defaultValue: 'UTC',
       validation: { isRequired: true },
       ui: { description: 'IANA time zone used for local scheduling dates and displayed appointment times.' },
+    }),
+    /** "Pacific Time" for lists; the stored value stays the exact zone code the scheduler needs. */
+    timeZoneName: virtual({
+      label: 'Time zone',
+      field: graphql.field({ type: graphql.String, resolve: item => formatTimeZoneLabel(String(item.timeZone || 'UTC')) }),
     }),
     staff: relationship({
       ref: 'User.facilities',

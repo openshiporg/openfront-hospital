@@ -43,8 +43,10 @@ interface ListPageClientProps {
 function EmptyStateDefault({ list }: { list: any }) {
   return (
     <EmptyState
-      title={`No ${list.label} Created`}
-      description={`You can create a new ${list.singular.toLowerCase()} to get started.`}
+      title={`No ${list.label.toLowerCase()} yet`}
+      description={list.hideCreate
+        ? `${list.label} appear here as the work happens in the app.`
+        : `Press Create to add the first ${list.singular.toLowerCase()}.`}
       icons={[Triangle, Square, Circle]}
     />
   )

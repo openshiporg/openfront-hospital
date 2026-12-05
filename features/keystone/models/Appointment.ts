@@ -4,6 +4,9 @@ import { text, relationship, select, timestamp, integer, json, virtual } from '@
 import { denyAccess, isSignedIn, permissions, rules } from '../access'
 import { trackingFields } from './trackingFields'
 
+/** "in_progress" -> "In progress" for record labels staff read. */
+const statusWords = (value?: unknown) => String(value || '').replace(/_/g, ' ').replace(/^./, c => c.toUpperCase())
+
 export const Appointment = list({
   db: {
     extendPrismaSchema(schema) {
@@ -34,6 +37,7 @@ export const Appointment = list({
     omit: { create: true, update: true, delete: true },
   },
   ui: {
+    labelField: 'appointmentNumber',
     listView: {
       initialColumns: ['appointmentNumber', 'status', 'patient', 'provider', 'startsAt'],
     },
@@ -139,7 +143,7 @@ export const Appointment = list({
       field: graphql.field({
         type: graphql.String,
         resolve(item) {
-          return `${item.appointmentNumber || 'Appointment'} • ${item.status || 'requested'}`
+          return `${item.appointmentNumber || 'Appointment'} · ${statusWords(item.status || 'requested')}`
         },
       }),
     }),

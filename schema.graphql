@@ -2957,6 +2957,7 @@ type Facility {
   postalCode: String
   phone: String
   timeZone: String
+  timeZoneName: String
   staff(where: UserWhereInput! = {}, orderBy: [UserOrderByInput!]! = [], take: Int! = 100, skip: Int! = 0, cursor: UserWhereUniqueInput): [User!]
   staffCount(where: UserWhereInput! = {}): Int
   providers(where: ProviderWhereInput! = {}, orderBy: [ProviderOrderByInput!]! = [], take: Int! = 100, skip: Int! = 0, cursor: ProviderWhereUniqueInput): [Provider!]
@@ -3755,6 +3756,7 @@ type PatientRefund {
   patient: Patient
   payment: PatientPayment
   installation: IntegrationInstallation
+  amount: String
   amountCents: Int
   reasonCode: String
   externalReference: String
