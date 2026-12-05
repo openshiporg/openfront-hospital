@@ -26,7 +26,7 @@ import { VisitTypeSheet, VisitTypeStatusPills } from '../components/VisitTypeShe
 type Params = Promise<{ id: string }>
 
 function formatDateTime(value: string, timeZone?: string | null) {
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat('en-US', {
     timeZone: timeZone || undefined,
     timeZoneName: 'short',
     weekday: 'short',

@@ -79,7 +79,7 @@ function one(value: string | string[] | undefined) {
 
 function formatFacilityDateTime(value?: string | null, timeZone?: string | null) {
   if (!value || !timeZone) return 'Facility time unavailable'
-  return new Intl.DateTimeFormat(undefined, { timeZone, timeZoneName: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(value))
+  return new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(value))
 }
 
 function RegistrationEvidence({ registration }: { registration: Registration }) {

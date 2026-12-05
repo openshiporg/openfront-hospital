@@ -28,7 +28,7 @@ function percent(numerator: number, denominator: number) {
 function formatDateTime(value?: string | null, timeZone?: string | null) {
   if (!value) return 'Not scheduled'
   if (!timeZone) return 'Facility time unavailable'
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat('en-US', {
     timeZone,
     timeZoneName: 'short',
     month: 'short',

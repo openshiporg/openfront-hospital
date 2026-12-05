@@ -7,7 +7,7 @@ import { IntakeSubmissionForm } from './IntakeSubmissionForm'
 
 export function IntakePageContent({ intakeForm, profile }: { intakeForm: PatientIntakeForm; profile: HospitalBranding }) {
   const appointmentDate = intakeForm.appointment?.startsAt
-    ? new Intl.DateTimeFormat(undefined, {
+    ? new Intl.DateTimeFormat('en-US', {
         timeZone: intakeForm.appointment.facilityTimeZone,
         timeZoneName: 'short',
         weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit',

@@ -381,7 +381,7 @@ async function getBedsQueue(request: BedCursorRequest): Promise<BedQueueResult> 
 
 function formatFacilityDateTime(value: string, timeZone?: string | null) {
   if (!timeZone) return 'facility time unavailable'
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat('en-US', {
     timeZone,
     timeZoneName: 'short',
     month: 'short',

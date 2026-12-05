@@ -30,7 +30,7 @@ const blockTone: Record<string, WardTone> = { available: 'ok', unavailable: 'bad
 const visitTone: Record<string, WardTone> = { bookable: 'ok', internal: 'info', paused: 'warn' }
 
 function formatDateTime(value: string, timeZone?: string | null) {
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat('en-US', {
     timeZone: timeZone || undefined,
     timeZoneName: 'short',
     weekday: 'short',

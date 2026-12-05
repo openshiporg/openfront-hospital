@@ -348,12 +348,17 @@ export default async function applyHospitalOnboarding(
       referenceDates.add(referenceDate)
       const dayOffset = Number(input.dayOffset)
       if (!Number.isInteger(dayOffset) || dayOffset < 1 || dayOffset > 180) throw new HospitalRefusal(`Schedule block ${onboardingKey} day offset is invalid`)
-      const date = addCalendarDays(referenceDate, dayOffset)
+      // A new practice opens with weeks of hours, not three days: each block repeats weekly (week 0 keeps the plain key).
+      const repeatWeeks = input.repeatWeeks === undefined ? 12 : Number(input.repeatWeeks)
+      if (!Number.isInteger(repeatWeeks) || repeatWeeks < 1 || repeatWeeks > 26) throw new HospitalRefusal(`Schedule block ${onboardingKey} repeat weeks is invalid`)
+      for (let week = 0; week < repeatWeeks; week++) {
+      const weekKey = week === 0 ? onboardingKey : `${onboardingKey}-w${week}`
+      const date = addCalendarDays(referenceDate, dayOffset + week * 7)
       const startsAt = localDateTimeToUtc(date, Number(input.startHour), Number(input.startMinute || 0), facility.timeZone)
       const endsAt = localDateTimeToUtc(date, Number(input.endHour), Number(input.endMinute || 0), facility.timeZone)
       if (endsAt <= startsAt) throw new HospitalRefusal(`Schedule block ${onboardingKey} window is invalid`)
       const data = {
-        onboardingKey,
+        onboardingKey: weekKey,
         providerId: provider.id,
         facilityId: facility.id,
         blockType: ['available', 'unavailable', 'on_call', 'admin_time'].includes(input.blockType) ? input.blockType : 'available',
@@ -364,7 +369,8 @@ export default async function applyHospitalOnboarding(
         locationName: bounded(input.locationName || facility.name, 'Schedule location', 300),
         notes: bounded(input.notes, 'Schedule notes', 2_000),
       }
-      await prisma.providerScheduleBlock.upsert({ where: { onboardingKey }, create: data, update: data })
+      await prisma.providerScheduleBlock.upsert({ where: { onboardingKey: weekKey }, create: data, update: data })
+      }
     }
 
     return { departments, facilities, providers, appointmentTypes, referenceDates: [...referenceDates].sort() }

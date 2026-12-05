@@ -44,7 +44,7 @@ const typeLabels: Record<string, string> = {
 
 function formatDateTime(value: string, timeZone?: string | null) {
   if (!timeZone) return 'Facility time zone unavailable'
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat('en-US', {
     timeZone,
     timeZoneName: 'short',
     weekday: 'short',
@@ -106,7 +106,7 @@ export async function ScheduleListPage({ searchParams }: { searchParams: SearchP
   const lastOpen = data.lastOpen?.[0]
   const daysOpen = lastOpen ? Math.floor((new Date(lastOpen.endsAt).getTime() - Date.now()) / 86_400_000) : -1
   const openThrough = lastOpen && daysOpen >= 0
-    ? new Intl.DateTimeFormat(undefined, { timeZone: lastOpen.facility?.timeZone || undefined, weekday: 'long', month: 'long', day: 'numeric' }).format(new Date(lastOpen.endsAt))
+    ? new Intl.DateTimeFormat('en-US', { timeZone: lastOpen.facility?.timeZone || undefined, weekday: 'long', month: 'long', day: 'numeric' }).format(new Date(lastOpen.endsAt))
     : null
 
   return (

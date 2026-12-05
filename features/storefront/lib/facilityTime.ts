@@ -29,7 +29,7 @@ export function formatTimeZoneLabel(timeZone: string) {
 }
 
 export function formatFacilitySlotTime(value: string, timeZone: string) {
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat('en-US', {
     timeZone,
     hour: 'numeric',
     minute: '2-digit',
@@ -38,7 +38,7 @@ export function formatFacilitySlotTime(value: string, timeZone: string) {
 }
 
 export function formatCalendarDate(value: string) {
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat('en-US', {
     timeZone: 'UTC',
     weekday: 'long',
     month: 'long',

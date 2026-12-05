@@ -4,12 +4,12 @@ import { Board, EmptyBoard, Notice, WardSection } from '@/features/platform/comp
 
 export function formatDate(value?: string | null, timeZone?: string | null) {
   if (!value) return null
-  return new Intl.DateTimeFormat(undefined, { timeZone: timeZone || 'UTC', month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(value))
+  return new Intl.DateTimeFormat('en-US', { timeZone: timeZone || 'UTC', month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(value))
 }
 
 export function formatDateTime(value?: string | null, timeZone?: string | null) {
   if (!value) return null
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat('en-US', {
     timeZone: timeZone || 'UTC',
     month: 'short',
     day: 'numeric',
