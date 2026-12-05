@@ -216,4 +216,9 @@ h3.tiptap-heading + h2.tiptap-heading {
   [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [role="option"] { min-height: 44px; }
   [data-slot="checkbox"] { position: relative; }
   [data-slot="checkbox"]::after { content: ""; position: absolute; inset: -14px; }
+  /* Table row links ("View", record names) get a full 44px row to hit. */
+  [data-slot="sidebar-inset"] td a { min-height: 44px; display: inline-flex; align-items: center; }
+  /* Signed-out pages (sign in, reset, sign up, first setup) have no sidebar: same 44px rule there. */
+  [data-auth-page] :is(button, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"])) { min-height: 44px; }
+  [data-auth-page] a { display: inline-flex; align-items: center; min-height: 44px; }
 }

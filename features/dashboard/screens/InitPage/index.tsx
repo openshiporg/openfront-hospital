@@ -88,7 +88,7 @@ export function InitPage() {
   );
 
   return (
-    <main className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
+    <main data-auth-page className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
       <div className="w-full max-w-sm">
         <div className="flex items-center space-x-1.5">
           <Logo aria-hidden="true" />
