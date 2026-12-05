@@ -118,7 +118,7 @@ export function PatientRegistrationForm({ accessibleFacilityCount }: { accessibl
           <div className="sm:col-span-2"><FacilitySearchField key={facilityResetVersion} id="facilityId" accessibleFacilityCount={accessibleFacilityCount} /></div>
           <div className="grid min-w-0 gap-1.5"><label className={fieldLabel} htmlFor="firstName">First name</label><input className={fieldClass} id="firstName" name="firstName" required /></div>
           <div className="grid min-w-0 gap-1.5"><label className={fieldLabel} htmlFor="lastName">Last name</label><input className={fieldClass} id="lastName" name="lastName" required /></div>
-          <div className="grid min-w-0 gap-1.5"><label className={fieldLabel} htmlFor="dateOfBirth">Date of birth</label><PlatformDateInput id="dateOfBirth" name="dateOfBirth" required /></div>
+          <div className="grid min-w-0 gap-1.5"><label className={fieldLabel} htmlFor="dateOfBirth">Date of birth</label><PlatformDateInput id="dateOfBirth" name="dateOfBirth" required yearPicker /></div>
           <div className="grid min-w-0 gap-1.5"><label className={fieldLabel} htmlFor="medicalRecordNumber">MRN</label><input className={`${fieldClass} tabular-nums`} id="medicalRecordNumber" name="medicalRecordNumber" placeholder="NS-0042" required /></div>
           <div className="grid min-w-0 gap-1.5"><label className={fieldLabel} htmlFor="phone">Phone</label><input className={fieldClass} id="phone" name="phone" type="tel" /></div>
           <div className="grid min-w-0 gap-1.5"><label className={fieldLabel} htmlFor="email">Email</label><input className={fieldClass} id="email" name="email" type="email" /></div>

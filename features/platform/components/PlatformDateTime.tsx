@@ -44,6 +44,7 @@ export function PlatformDateInput({
   placeholder = "Pick a date",
   clearable = !required,
   className,
+  yearPicker = false,
   ...aria
 }: {
   id?: string;
@@ -58,6 +59,8 @@ export function PlatformDateInput({
   placeholder?: string;
   clearable?: boolean;
   className?: string;
+  /** Month and year menus in the calendar header, for dates years away (a date of birth). */
+  yearPicker?: boolean;
 } & Aria) {
   const [inner, setInner] = React.useState(defaultValue);
   const current = value ?? inner;
@@ -101,6 +104,11 @@ export function PlatformDateInput({
             mode="single"
             selected={selected ?? undefined}
             defaultMonth={selected ?? minDate ?? maxDate ?? undefined}
+            {...(yearPicker ? {
+              captionLayout: "dropdown" as const,
+              startMonth: minDate ?? new Date(1900, 0),
+              endMonth: maxDate ?? new Date(new Date().getFullYear(), 11),
+            } : {})}
             disabled={outOfRange.length ? outOfRange : undefined}
             onSelect={(day) => { set(day ? dateKey(day) : ""); setOpen(false); }}
             autoFocus

@@ -19,6 +19,10 @@ function Calendar({
     month: "w-full",
     month_caption: "relative mx-10 mb-1 flex h-9 items-center justify-center z-20",
     caption_label: "text-sm font-medium",
+    // Month and year menus (captionLayout="dropdown"): the native select sits invisibly over its label.
+    dropdowns: "flex items-center gap-1.5",
+    dropdown_root: "relative inline-flex rounded-md border has-focus-visible:ring-2 has-focus-visible:ring-ring/40 [&>span]:inline-flex [&>span]:min-h-9 [&>span]:items-center [&>span]:gap-1 [&>span]:px-2",
+    dropdown: "absolute inset-0 w-full cursor-pointer opacity-0",
     nav: "absolute top-0 flex w-full justify-between z-10",
     button_previous: cn(
       buttonVariants({ variant: "ghost" }),
