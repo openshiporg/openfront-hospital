@@ -64,7 +64,7 @@ function EvidenceDisclosure({ label, children }: { label: string; children: Reac
 function formatDateTime(value?: string | null, timeZone?: string | null) {
   if (!value) return 'Unscheduled'
   if (!timeZone) return 'Facility time zone unavailable'
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat('en-US', {
     timeZone,
     timeZoneName: 'short',
     weekday: 'short',

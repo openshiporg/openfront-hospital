@@ -75,9 +75,7 @@ export default async function transitionIntakeReview(_root: unknown, args: Args,
     if (!TRANSITIONS[form.status]?.includes(args.toStatus)) {
       throw new HospitalRefusal(`Invalid intake transition from ${form.status} to ${args.toStatus}`)
     }
-    if (args.toStatus === 'reviewed' && !reviewNotes && !form.reviewNotes) {
-      throw new HospitalRefusal('Review notes are required to mark intake reviewed')
-    }
+    // Review notes are optional: the audit log records who reviewed the form and when.
 
     const now = new Date()
     const nextVersion = form.transitionVersion + 1

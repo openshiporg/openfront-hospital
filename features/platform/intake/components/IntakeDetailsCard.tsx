@@ -25,7 +25,7 @@ function formName(key?: string | null) {
 
 function formatDateTime(value?: string | null, timeZone?: string | null) {
   if (!value) return 'Not scheduled'
-  return `${new Intl.DateTimeFormat(undefined, {
+  return `${new Intl.DateTimeFormat('en-US', {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -58,9 +58,12 @@ export function IntakeDetailsCard({ intake }: { intake: IntakeQueueItem }) {
       try {
         const request = original.current!
         const response = await request.action(request.key)
-        if (!response.success) setError('Intake transition could not be verified. Retry the original command; reconcile before starting another.')
-        else { original.current = null; setLocked(false); if (request.savedNotes !== undefined) setSavedNotes(request.savedNotes) }
-      } catch { setError('Intake outcome is unknown. Retry the original command; reconcile before starting another.') }
+        // A refusal is a definite answer: nothing changed, so unlock and say why in the server's own words.
+        original.current = null
+        setLocked(false)
+        if (!response.success) setError(response.error || 'This form could not be updated. Refresh the page and try again.')
+        else if (request.savedNotes !== undefined) setSavedNotes(request.savedNotes)
+      } catch { setError('We could not tell whether this saved. Press Retry last action; it will not save twice.') }
     })
   }
   const responses = intake.responses || {}
