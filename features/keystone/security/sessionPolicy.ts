@@ -49,7 +49,12 @@ export function createSessionStrategy(environment: SessionEnvironment = process.
         })
         if (!user) return ''
         const expectedVersion = context.openfrontAuthenticationVersionSnapshot?.get?.(data.itemId)
-        if (!Number.isInteger(expectedVersion) || Number(expectedVersion) !== Number(user.securityVersion || 1)) return ''
+        // The first account has no earlier version to compare with: it was created by this same request.
+        // Its session may start only while it is the one account that exists and has never changed.
+        const firstAccount = context.openfrontInitialUserSetup === true
+          && Number(user.securityVersion || 1) === 1
+          && (await context.prisma.user.count()) === 1
+        if (!firstAccount && (!Number.isInteger(expectedVersion) || Number(expectedVersion) !== Number(user.securityVersion || 1))) return ''
         return sealed.start({
           context,
           data: {

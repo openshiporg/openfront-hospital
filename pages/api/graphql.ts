@@ -6,6 +6,7 @@ import type { NextApiRequest, NextApiResponse } from 'next'
 import { keystoneContext } from '../../features/keystone/context'
 import {
   authenticationAttempts,
+  requestsInitialUserSetup,
   boundedGraphqlDocumentRule,
   consumeSharedRateLimit,
   graphqlNetworkBucketNamespace,
@@ -73,6 +74,8 @@ const yoga = createYoga({
         return
       }
       const attempts = authenticationAttempts(args.document, args.variableValues || {}, args.operationName)
+      // First-account setup signs the new account in without a password check, so its session start is allowed by name here.
+      if (requestsInitialUserSetup(args.document, args.operationName)) args.contextValue.openfrontInitialUserSetup = true
       const networkIdentity = args.contextValue?.openfrontNetworkIdentity || 'unknown-graphql-client'
       for (const attempt of attempts) {
         const now = new Date()

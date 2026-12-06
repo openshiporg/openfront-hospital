@@ -307,6 +307,14 @@ export function authenticationAccountRateIdentity(
   return createHmac('sha256', secret).update(`authentication-account:${normalizedAuthenticationAccount(value)}`).digest('hex')
 }
 
+/** True when the selected operation is a mutation whose one and only top-level field is first-account setup. */
+export function requestsInitialUserSetup(document: DocumentNode, operationName?: string | null) {
+  const operation = selectedOperation(document, operationName)
+  if (!operation || operation.operation !== 'mutation') return false
+  const [only, ...rest] = operation.selectionSet.selections
+  return rest.length === 0 && only?.kind === Kind.FIELD && only.name.value === 'createInitialUser'
+}
+
 export function authenticationAttempts(
   document: DocumentNode,
   variables: Record<string, unknown> = {},

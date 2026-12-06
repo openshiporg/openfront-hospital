@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { createInitialUser, signIn } from "@/features/dashboard/actions";
+import { createInitialUser } from "@/features/dashboard/actions";
 import { Logo } from "@/features/dashboard/components/Logo";
 
 type ActionState = {
@@ -64,17 +64,6 @@ export function InitPage() {
           },
         };
       }
-
-      // If successful, sign in the user
-      await signIn(
-        {
-          message: null,
-          formData: {
-            email: formData.get("email") as string,
-          },
-        },
-        formData
-      );
 
       return {
         message: null,

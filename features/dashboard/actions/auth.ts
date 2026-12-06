@@ -106,11 +106,19 @@ export async function createInitialUser(
     if (!response.success) {
       return { message: withReason(INITIAL_USER_ERROR, response.error), formData: { name, email } };
     }
-    return { data: response.data, formData: { name, email } };
   } catch (error) {
     console.error('Initial user creation failed:', safeErrorSummary(error));
     return { message: withReason(INITIAL_USER_ERROR, undefined), formData: { name, email } };
   }
+
+  // Sign in here, in the same request. Once the account exists the setup page redirects away, so a second
+  // request from that page would never reach the server. signIn redirects to the dashboard when it succeeds.
+  const signInData = new FormData();
+  signInData.set('email', email);
+  signInData.set('password', password);
+  await signIn({ message: null, formData: { email } }, signInData);
+  // The account exists but the sign-in did not go through: the sign-in page is the way in.
+  redirect('/dashboard/signin');
 }
 
 export async function resetPassword(
