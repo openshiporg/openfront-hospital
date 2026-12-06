@@ -2,12 +2,14 @@ import type { Context } from '.keystone/types'
 import {
   ACTIVE_APPOINTMENT_STATUSES,
   BLOCKING_SCHEDULE_TYPES,
+  MAX_PUBLIC_BOOKING_DAYS,
   MAX_APPOINTMENT_BUFFER_MINUTES,
   normalizeAppointmentTypePolicy,
   occupiedWindow,
   parsePublicDateWindow,
   rangesOverlap,
 } from '../scheduling/schedulePolicy'
+import { addCalendarDays, calendarDateInTimeZone, facilityCalendarWindow } from '../scheduling/facilityTime'
 import { HospitalRefusal } from '../../lib/constraint-errors'
 
 type Args = {
@@ -28,9 +30,13 @@ function providerDisplayName(provider: {
   return `${provider.firstName || ''} ${provider.lastName || ''}${credentials}`.trim() || 'Provider'
 }
 
+/** How many calendar days the booking page shows at once. */
+export const MAX_AVAILABILITY_DAYS = 14
+
 async function loadAvailableAppointmentSlots(
   { appointmentTypeId, providerId, facilityId, date }: Args,
   context: Context,
+  spanDays = 1,
 ) {
   const sudo = context.sudo()
   const prisma = sudo.prisma as any
@@ -39,7 +45,10 @@ async function loadAvailableAppointmentSlots(
     select: { id: true, name: true, timeZone: true },
   })
   if (!facilityRecord) return []
-  const { start, end, timeZone } = parsePublicDateWindow(date, facilityRecord.timeZone)
+  const { start, timeZone } = parsePublicDateWindow(date, facilityRecord.timeZone)
+  // A span covers whole facility calendar days: the last day is checked against the same booking horizon as the first.
+  const lastDate = addCalendarDays(date, Math.min(Math.max(Math.trunc(spanDays) || 1, 1), MAX_AVAILABILITY_DAYS) - 1)
+  const end = (lastDate === date ? facilityCalendarWindow(date, timeZone) : parsePublicDateWindow(lastDate, timeZone)).end
 
   const appointmentTypeRecord = await prisma.appointmentType.findFirst({
     where: { id: appointmentTypeId, status: 'bookable' },
@@ -211,4 +220,34 @@ export default function getAvailableAppointmentSlots(
   requestCache.set(key, pending)
   void pending.catch(() => requestCache?.delete(key))
   return pending
+}
+
+/** Open times per facility calendar day, for the days strip on the booking page: every day in the span is listed. */
+export async function getAvailableAppointmentDays(
+  _root: unknown,
+  args: { appointmentTypeId: string; providerId: string; facilityId: string; from: string; days?: number | null },
+  context: Context,
+) {
+  const requested = Number(args.days ?? MAX_AVAILABILITY_DAYS)
+  if (!Number.isInteger(requested) || requested < 1 || requested > MAX_AVAILABILITY_DAYS) throw new HospitalRefusal(`days must be from 1 to ${MAX_AVAILABILITY_DAYS}`)
+  const facility = await (context.sudo().prisma as any).facility.findFirst({ where: { id: args.facilityId, status: 'active' }, select: { timeZone: true } })
+  if (!facility) return []
+  // The strip never reaches past the public booking horizon: it is shortened, not refused, near the end of it.
+  const today = calendarDateInTimeZone(new Date(), facility.timeZone)
+  const horizon = addCalendarDays(today, MAX_PUBLIC_BOOKING_DAYS)
+  let days = requested
+  while (days > 1 && addCalendarDays(args.from, days - 1) > horizon) days--
+  const slots = await loadAvailableAppointmentSlots({ appointmentTypeId: args.appointmentTypeId, providerId: args.providerId, facilityId: args.facilityId, date: args.from }, context, days)
+  const byDay = new Map<string, { date: string; openTimes: number; firstStartsAt: string | null }>()
+  for (let offset = 0; offset < days; offset++) {
+    const date = addCalendarDays(args.from, offset)
+    byDay.set(date, { date, openTimes: 0, firstStartsAt: null })
+  }
+  for (const slot of slots) {
+    const day = byDay.get(calendarDateInTimeZone(new Date(String(slot.startsAt)), facility.timeZone))
+    if (!day) continue
+    day.openTimes++
+    if (!day.firstStartsAt) day.firstStartsAt = String(slot.startsAt)
+  }
+  return [...byDay.values()]
 }

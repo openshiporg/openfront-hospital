@@ -37,6 +37,7 @@ const CUSTOM_LIST_CARDINALITY: Record<string, number> = {
   'PublicCareDirectory.departments': 25,
   'BookableProviderEntry.appointmentTypes': 25,
   'Query.availableAppointmentSlots': 96,
+  'Query.availableAppointmentDays': 14,
   'PatientRegistrationResult.candidates': 50,
   // Keystone admin metadata is a static, build-bounded schema projection rather
   // than a caller-sized data list. Response bytes and execution time remain
@@ -61,6 +62,7 @@ const CUSTOM_FIELD_BASE_COST: Record<string, number> = {
   'Query.bookableProviders': 5_000,
   'Query.publicCareDirectory': 5_000,
   'Query.availableAppointmentSlots': 12_000,
+  'Query.availableAppointmentDays': 12_000,
   'Query.appointmentScheduleConflicts': 8_000,
   'Query.intakeFormByAccessCode': 500,
 }

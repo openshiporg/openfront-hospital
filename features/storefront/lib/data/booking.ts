@@ -37,6 +37,20 @@ export type AvailableAppointmentSlot = {
   remainingCapacity: number
 }
 
+export type AvailableAppointmentDay = { date: string; openTimes: number; firstStartsAt: string | null }
+
+/** Open times per day from `from` (a facility calendar date) for the next two weeks. */
+export async function getAvailableAppointmentDays(appointmentTypeId: string, providerId: string, facilityId: string, from: string) {
+  const response = await keystoneClient<{ availableAppointmentDays: AvailableAppointmentDay[] }>(
+    `query AvailableAppointmentDays($appointmentTypeId: ID!, $providerId: ID!, $facilityId: ID!, $from: String!) {
+      availableAppointmentDays(appointmentTypeId: $appointmentTypeId, providerId: $providerId, facilityId: $facilityId, from: $from) { date openTimes firstStartsAt }
+    }`,
+    { appointmentTypeId, providerId, facilityId, from },
+  )
+  if (!response.success) throw new Error('Appointment availability is unavailable')
+  return response.data.availableAppointmentDays
+}
+
 export type AppointmentRequestInput = {
   appointmentTypeId: string
   providerId: string

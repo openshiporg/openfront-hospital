@@ -21,6 +21,7 @@ export function AppointmentRequestForm({
   slots,
   brandName,
   availabilityRevision = 0,
+  loading = false,
   onPendingChange,
   onReceived,
 }: {
@@ -30,6 +31,7 @@ export function AppointmentRequestForm({
   slots: AvailableAppointmentSlot[]
   brandName: string
   availabilityRevision?: number
+  loading?: boolean
   onPendingChange?: (pending: boolean) => void
   onReceived?: (received: boolean) => void
 }) {
@@ -142,7 +144,7 @@ export function AppointmentRequestForm({
       {unknown && <p role="alert" className="sf-notice sf-notice--warn"><span aria-hidden="true" className="sf-dot sf-dot--warn" /><span>The original request outcome is unknown. Contact scheduling to reconcile it before making another request. This form will not send another request automatically.</span></p>}
       <fieldset disabled={isPending || unknown} className="sf-fieldset">
         <legend className="sf-legend">Times</legend>
-        {slots.length === 0 ? <p className="sf-hint">Check availability to see open times.</p> : (
+        {slots.length === 0 ? <p className="sf-hint">{loading ? 'Checking open times…' : 'Pick a day with open times above.'}</p> : (
           <div className="sf-slots">
             {slots.slice(0, visibleSlotCount).map((slot) => (
               <label
@@ -157,7 +159,7 @@ export function AppointmentRequestForm({
                   onChange={() => setSelectedSlotKey(slotKey(slot))}
                 />
                 <span className="sf-slot__time">{formatFacilitySlotTime(slot.startsAt, slot.facilityTimeZone)}</span>
-                <span className="sf-slot__cap">{slot.remainingCapacity} open · {slot.facilityName}</span>
+                <span className="sf-slot__cap">{slot.durationMinutes} min</span>
               </label>
             ))}
           </div>

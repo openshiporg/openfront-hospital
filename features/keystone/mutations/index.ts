@@ -5,7 +5,7 @@ import getBookableAppointmentTypes from "./booking/getBookableAppointmentTypes";
 import getHospitalBranding from './booking/getHospitalBranding'
 import getBookableProviders from "./booking/getBookableProviders";
 import getPublicCareDirectory from "./booking/getPublicCareDirectory";
-import getAvailableAppointmentSlots from "./booking/getAvailableAppointmentSlots";
+import getAvailableAppointmentSlots, { getAvailableAppointmentDays } from "./booking/getAvailableAppointmentSlots";
 import requestAppointment from "./booking/requestAppointment";
 import { cancelPatientVisit, patientVisit } from "./booking/patientVisit";
 import { confirmPatientAccountEmail, myPatientAppointments, registerPatientAccount, resendPatientAccountConfirmation } from "./booking/patientAccount";
@@ -236,6 +236,12 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
         endsAt: String!
         durationMinutes: Int!
         remainingCapacity: Int!
+      }
+
+      type AvailableAppointmentDay {
+        date: String!
+        openTimes: Int!
+        firstStartsAt: String
       }
 
       type PatientIntakePatient {
@@ -517,6 +523,13 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
           facilityId: ID!
           date: String!
         ): [AvailableAppointmentSlot!]!
+        availableAppointmentDays(
+          appointmentTypeId: ID!
+          providerId: ID!
+          facilityId: ID!
+          from: String!
+          days: Int
+        ): [AvailableAppointmentDay!]!
         intakeFormByAccessCode(accessCode: String!): PatientIntakeForm
         appointmentScheduleConflicts(
           facilityId: ID!
@@ -690,6 +703,7 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
         bookableProviders: getBookableProviders,
         publicCareDirectory: getPublicCareDirectory,
         availableAppointmentSlots: getAvailableAppointmentSlots,
+        availableAppointmentDays: getAvailableAppointmentDays,
         intakeFormByAccessCode: getIntakeFormByAccessCode,
         appointmentScheduleConflicts,
         workflowPatientCandidates,

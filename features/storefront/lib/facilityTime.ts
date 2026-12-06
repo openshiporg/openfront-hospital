@@ -65,3 +65,23 @@ export function publicBookingDateError(value: unknown, timeZone: string, now = n
   if (value < range.min || value > range.max) return `Choose a date from ${range.min} through ${range.max} in ${timeZone}.`
   return null
 }
+
+/** Today's calendar date at the facility, the first day a patient can ask for. */
+export function facilityToday(timeZone: string, now = new Date()) {
+  return dateKey(now, timeZone)
+}
+
+/** A calendar date key moved by whole days. */
+export function shiftCalendarDate(value: string, days: number) {
+  const [year, month, day] = value.split('-').map(Number)
+  return new Date(Date.UTC(year, month - 1, day + days, 12)).toISOString().slice(0, 10)
+}
+
+/** The parts of a day chip: "Mon", "Dec 8". */
+export function calendarDayParts(value: string) {
+  const at = new Date(`${value}T12:00:00.000Z`)
+  return {
+    weekday: new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short' }).format(at),
+    day: new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }).format(at),
+  }
+}
