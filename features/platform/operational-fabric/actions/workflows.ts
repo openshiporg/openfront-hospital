@@ -385,7 +385,15 @@ export const recordPayment = async (data: Record<string, unknown>) => {
   return paymentNumber ? { ...response, data: { recordPatientPayment: { ...created, paymentNumber } } } : response
 }
 export const enableCardPayments = async (data: Record<string, unknown>) => run(`mutation($facilityId:ID!){enableFacilityCardPayments(facilityId:$facilityId)}`, { facilityId: data.facilityId })
-export const requestRefund = async (data: Record<string, unknown>) => run(`mutation($data:PatientRefundWorkflowInput!){requestPatientRefund(data:$data){${controlled}}}`, { data: withKey(data) })
+export const requestRefund = async (data: Record<string, unknown>) => {
+  const response = await run<{ requestPatientRefund: { id: string; status: string; refundNumber?: string; amount?: string } }>(`mutation($data:PatientRefundWorkflowInput!){requestPatientRefund(data:$data){${controlled}}}`, { data: withKey(data) })
+  if (!response.success) return response
+  const created = response.data.requestPatientRefund
+  // The refund number and amount staff read back to the patient.
+  const found = await keystoneClient<{ patientRefund?: { refundNumber?: string; amount?: string | null } | null }>(`query($id:ID!){patientRefund(where:{id:$id}){refundNumber amount}}`, { id: created.id })
+  const refund = found.success ? found.data.patientRefund : null
+  return refund?.refundNumber ? { ...response, data: { requestPatientRefund: { ...created, refundNumber: refund.refundNumber, amount: refund.amount || undefined } } } : response
+}
 export const registerInventory = async (data: Record<string, unknown>) => run(`mutation($data:InventoryItemWorkflowInput!){registerInventoryItem(data:$data){id status transitionVersion quantityOnHand quantityReserved replayed}}`, { data: withKey(data) })
 export const moveInventory = async (data: Record<string, unknown>) => run(`mutation($data:InventoryMovementWorkflowInput!){moveInventory(data:$data){id status transitionVersion quantityOnHand quantityReserved replayed}}`, { data: withKey(data) })
 export const setPreference = async (data: Record<string, unknown>) => run(`mutation($data:CommunicationPreferenceWorkflowInput!){setCommunicationPreference(data:$data){${controlled}}}`, { data: withKey(data) })

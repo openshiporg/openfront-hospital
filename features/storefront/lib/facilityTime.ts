@@ -37,6 +37,12 @@ export function formatFacilitySlotTime(value: string, timeZone: string) {
   }).format(new Date(value))
 }
 
+/** "Wed, Dec 16 · 10:45 AM PST" for receipts and summaries, where the day must be named. */
+export function formatFacilitySlotDateTime(value: string, timeZone: string) {
+  const day = new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(value))
+  return `${day} · ${formatFacilitySlotTime(value, timeZone)}`
+}
+
 export function formatCalendarDate(value: string) {
   return new Intl.DateTimeFormat('en-US', {
     timeZone: 'UTC',

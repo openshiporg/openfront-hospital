@@ -10,7 +10,7 @@
     "city": "Harbor City",
     "region": "CA",
     "postalCode": "94111",
-    "supportPhone": "+1-555-0100",
+    "supportPhone": "+1-415-555-0100",
     "supportEmail": "hello@openship.org",
     "media": {
       "hero": "/images/hero/family-consultation.jpg",
@@ -26,8 +26,8 @@
       "code": "PCP",
       "status": "active",
       "description": "Preventive care, same-week concerns, chronic-condition follow-up, and care coordination.",
-      "phone": "+1-555-0100",
-      "email": "primarycare@example.test",
+      "phone": "+1-415-555-0100",
+      "email": "primarycare@example.com",
       "imagePath": "/images/departments/primary-care.jpg",
       "imageAltText": "Northstar Family Care primary care consultation room"
     },
@@ -36,8 +36,8 @@
       "code": "BH",
       "status": "active",
       "description": "Integrated behavioral health consultations and coordinated follow-up care.",
-      "phone": "+1-555-0100",
-      "email": "behavioralhealth@example.test",
+      "phone": "+1-415-555-0100",
+      "email": "behavioralhealth@example.com",
       "imagePath": "/images/departments/behavioral-health.jpg",
       "imageAltText": "Northstar Family Care behavioral health consultation space"
     }
@@ -52,7 +52,7 @@
       "city": "Harbor City",
       "region": "CA",
       "postalCode": "94111",
-      "phone": "+1-555-0100",
+      "phone": "+1-415-555-0100",
       "timeZone": "America/Los_Angeles",
       "departmentCodes": ["PCP", "BH"],
       "imagePath": "/images/facilities/northstar-downtown-clinic.jpg",
@@ -114,8 +114,8 @@
       "providerLastName": "Patel",
       "departmentCode": "PCP",
       "licenseNumber": "LOCAL-MD-1001",
-      "phone": "+1-555-0111",
-      "email": "maya.patel@example.test",
+      "phone": "+1-415-555-0111",
+      "email": "maya.patel@example.com",
       "active": true,
       "imagePath": "/images/clinicians/maya-patel.jpg",
       "imageAltText": "Representative portrait for Maya Patel, MD"
@@ -128,8 +128,8 @@
       "providerLastName": "Chen",
       "departmentCode": "PCP",
       "licenseNumber": "LOCAL-NP-1002",
-      "phone": "+1-555-0112",
-      "email": "elliot.chen@example.test",
+      "phone": "+1-415-555-0112",
+      "email": "elliot.chen@example.com",
       "active": true,
       "imagePath": "/images/clinicians/elliot-chen.jpg",
       "imageAltText": "Representative portrait for Elliot Chen, nurse practitioner"
@@ -142,8 +142,8 @@
       "providerLastName": "Shah",
       "departmentCode": "BH",
       "licenseNumber": "LOCAL-LCSW-1003",
-      "phone": "+1-555-0113",
-      "email": "priya.shah@example.test",
+      "phone": "+1-415-555-0113",
+      "email": "priya.shah@example.com",
       "active": true,
       "imagePath": "/images/clinicians/priya-shah.jpg",
       "imageAltText": "Representative portrait for Priya Shah, behavioral health clinician"
@@ -206,11 +206,11 @@
       "status": "active",
       "facilitySlug": "northstar-downtown-clinic",
       "dateOfBirth": "1988-04-12T00:00:00.000Z",
-      "phone": "+1-555-0142",
-      "email": "jordan.rivera@example.test",
+      "phone": "+1-415-555-0142",
+      "email": "jordan.rivera@example.com",
       "preferredContactMethod": "sms",
       "emergencyContactName": "Sam Rivera",
-      "emergencyContactPhone": "+1-555-0198",
+      "emergencyContactPhone": "+1-415-555-0198",
       "insuranceSummary": { "payer": "Acme Health", "memberId": "ACM-58210447" },
       "notes": "Prefers morning appointments."
     },
@@ -222,8 +222,8 @@
       "status": "active",
       "facilitySlug": "northstar-downtown-clinic",
       "dateOfBirth": "1979-11-03T00:00:00.000Z",
-      "phone": "+1-555-0164",
-      "email": "avery.morgan@example.test",
+      "phone": "+1-415-555-0164",
+      "email": "avery.morgan@example.com",
       "preferredContactMethod": "email",
       "insuranceSummary": { "payer": "Northwind Plan", "memberId": "NWP-33019862" }
     }

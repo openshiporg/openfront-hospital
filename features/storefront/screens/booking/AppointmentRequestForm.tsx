@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import type { AvailableAppointmentSlot, BookableAppointmentType } from '@/features/storefront/lib/data/booking'
 import { requestAppointmentAction } from '@/features/storefront/actions/booking'
 import { APPOINTMENT_REQUEST_CONSENT } from '@/features/storefront/lib/workflowConsent'
-import { formatFacilitySlotTime } from '@/features/storefront/lib/facilityTime'
+import { formatFacilitySlotDateTime, formatFacilitySlotTime } from '@/features/storefront/lib/facilityTime'
 import {
   appointmentRequestError,
   appointmentRequestReceipt,
@@ -66,7 +66,7 @@ export function AppointmentRequestForm({
           <dl className="sf-dl" aria-label="Requested visit">
             <div><dt>Visit</dt><dd>{appointmentType.name}</dd></div>
             <div><dt>Clinician</dt><dd>{provider?.displayName || 'Care team'}</dd></div>
-            <div><dt>Time</dt><dd className="sf-mono">{formatFacilitySlotTime(receivedSlot.startsAt, receivedSlot.facilityTimeZone)}</dd></div>
+            <div><dt>When</dt><dd className="sf-mono">{formatFacilitySlotDateTime(receivedSlot.startsAt, receivedSlot.facilityTimeZone)}</dd></div>
             <div><dt>Location</dt><dd>{receivedSlot.facilityName}</dd></div>
           </dl>
         )}
@@ -175,7 +175,7 @@ export function AppointmentRequestForm({
         <dl className="sf-dl" aria-label="Selected request">
           <div><dt>Visit</dt><dd>{appointmentType.name}</dd></div>
           <div><dt>Clinician</dt><dd>{provider?.displayName || 'Care team'}</dd></div>
-          <div><dt>Time</dt><dd className="sf-mono">{formatFacilitySlotTime(selectedSlot.startsAt, selectedSlot.facilityTimeZone)}</dd></div>
+          <div><dt>When</dt><dd className="sf-mono">{formatFacilitySlotDateTime(selectedSlot.startsAt, selectedSlot.facilityTimeZone)}</dd></div>
           <div><dt>Location</dt><dd>{selectedSlot.facilityName}</dd></div>
           <div><dt>Follow-up</dt><dd>{selectedSlot.followUpMode === 'manual' ? 'By staff' : 'Automatic'}</dd></div>
         </dl>

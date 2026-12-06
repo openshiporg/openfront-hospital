@@ -1663,6 +1663,7 @@ input PatientConsentOrderByInput {
 type ClinicalAuditLog {
   id: ID!
   eventType: String
+  event: String
   occurredAt: DateTime
   actorType: String
   actorReference: String

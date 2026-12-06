@@ -33,8 +33,11 @@ export async function getStaffViewer() {
 export async function getStaffUsers(params: { search: string; roleId: string; take: number; skip: number }) {
   const where: Record<string, unknown> = {}
   if (params.search) where.name = { contains: params.search, mode: 'insensitive' }
+  // Patients who make an account on the patient site are users with no staff role: the Staff list leaves
+  // them out unless "Patient accounts" is chosen, so it lists the practice's people only.
   if (params.roleId === 'none') where.role = null
   else if (params.roleId) where.role = { id: { equals: params.roleId } }
+  else where.NOT = [{ role: null }]
   return keystoneClient<{ users: StaffUser[]; usersCount: number }>(
     `query StaffUsers($where: UserWhereInput!, $take: Int!, $skip: Int!) {
       users(where: $where, orderBy: [{ name: asc }], take: $take, skip: $skip) {

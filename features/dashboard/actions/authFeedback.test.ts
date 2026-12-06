@@ -3,6 +3,7 @@ import test from 'node:test'
 import { readFile } from 'node:fs/promises'
 
 import {
+  AUTH_RATE_LIMITED_MESSAGE,
   AUTHENTICATION_UNAVAILABLE_MESSAGE,
   INVALID_AUTHENTICATION_MESSAGE,
   PASSWORD_RECOVERY_UNAVAILABLE_MESSAGE,
@@ -23,6 +24,8 @@ test('authentication response classification fails closed unless Keystone return
   assert.equal(authenticationResponseKind({ success: true, data: { authenticate: null } }), 'service')
   assert.equal(authenticationResponseKind({ success: true, data: { authenticate: {} } }), 'service')
   assert.equal(authenticationResponseKind({ success: true, data: { authenticate: { sessionToken: 'synthetic-session' } } }), 'authenticated')
+  assert.equal(authenticationResponseKind({ success: false, error: AUTH_RATE_LIMITED_MESSAGE }), 'throttled')
+  assert.equal(authenticationFailureMessage('throttled'), AUTH_RATE_LIMITED_MESSAGE)
 })
 
 test('sign-in source exposes deterministic pending and alert states without rendering Keystone errors', async () => {

@@ -1,3 +1,4 @@
+import { formatTimeZoneLabel } from '@/features/storefront/lib/facilityTime'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { keystoneClient } from '@/features/dashboard/lib/keystoneClient'
@@ -276,7 +277,7 @@ export async function FacilityDetailPage({ params }: { params: Params }) {
         tone={toneForStatus(facility.status)}
         status={facility.status}
         eyebrow={optionLabel(FACILITY_TYPES, facility.facilityType)}
-        meta={<span className="inline-flex flex-wrap gap-x-3"><StatusTag status={facility.status} /><Code>{facility.slug}</Code><span className="tabular-nums">{facility.timeZone}</span></span>}
+        meta={<span className="inline-flex flex-wrap gap-x-3"><StatusTag status={facility.status} /><Code>{facility.slug}</Code><span title={facility.timeZone}>{formatTimeZoneLabel(facility.timeZone)}</span></span>}
         actions={canManage ? (
           <>
             <FacilitySheet facility={facility} />
@@ -308,7 +309,7 @@ export async function FacilityDetailPage({ params }: { params: Params }) {
               { label: 'Type', value: optionLabel(FACILITY_TYPES, facility.facilityType) },
               { label: 'Status', value: <StatusTag status={facility.status} /> },
               { label: 'Slug', value: facility.slug, mono: true },
-              { label: 'Time zone', value: facility.timeZone, mono: true },
+              { label: 'Time zone', value: `${formatTimeZoneLabel(facility.timeZone)} (${facility.timeZone.replace(/_/g, ' ')})` },
               { label: 'Phone', value: facility.phone || 'Not set' },
               Boolean(address) && { label: 'Address', value: address },
               { label: 'City', value: facility.city || 'Not set' },

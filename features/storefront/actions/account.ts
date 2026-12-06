@@ -3,6 +3,7 @@
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 
+import { AUTH_RATE_LIMITED_MESSAGE } from '@/features/dashboard/actions/authFeedback'
 import { keystoneClient } from '@/features/dashboard/lib/keystoneClient'
 import type { PatientVisitView } from './visit'
 
@@ -21,6 +22,7 @@ async function startSession(email: string, password: string) {
     `mutation($email:String!,$password:String!){authenticate:authenticateUserWithPassword(email:$email,password:$password){... on UserAuthenticationWithPasswordSuccess{sessionToken} ... on UserAuthenticationWithPasswordFailure{message}}}`,
     { email, password },
   )
+  if (!response.success && response.error?.includes(AUTH_RATE_LIMITED_MESSAGE)) throw new Error('throttled')
   const token = response.success ? response.data.authenticate?.sessionToken : undefined
   if (!token) return false
   const store = await cookies()
@@ -36,7 +38,9 @@ function nextPath(value: FormDataEntryValue | null) {
 export async function patientSignIn(_state: AccountFormState, form: FormData): Promise<AccountFormState> {
   const email = String(form.get('email') || '').trim().toLowerCase()
   const password = String(form.get('password') || '')
-  if (!await startSession(email, password).catch(() => false)) return { message: SIGN_IN_ERROR, email }
+  const started = await startSession(email, password).catch((error: unknown) => error instanceof Error && error.message === 'throttled' ? 'throttled' as const : false)
+  if (started === 'throttled') return { message: AUTH_RATE_LIMITED_MESSAGE, email }
+  if (!started) return { message: SIGN_IN_ERROR, email }
   redirect(nextPath(form.get('next')))
 }
 

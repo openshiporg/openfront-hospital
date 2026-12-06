@@ -45,7 +45,7 @@ function phiValue(value: string | null | undefined, phiReadable: boolean | undef
 function money(cents?: number | null, currency?: string | null) {
   if (typeof cents !== 'number') return null
   try {
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency: currency || 'USD' }).format(cents / 100)
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: currency || 'USD' }).format(cents / 100)
   } catch {
     return `${(cents / 100).toFixed(2)} ${currency || ''}`.trim()
   }

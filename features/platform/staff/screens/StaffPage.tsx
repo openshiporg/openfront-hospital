@@ -122,8 +122,8 @@ export async function StaffPage(props: { searchParams: Promise<Record<string, st
                 <label className="w-full sm:w-56">
                   <span className="sr-only">Role</span>
                   <OptionSelect name="role" defaultValue={roleFilter} className={fieldClass}>
-                    <option value="">All roles</option>
-                    <option value="none">No role</option>
+                    <option value="">All staff roles</option>
+                    <option value="none">Patient accounts (no staff role)</option>
                     {roles.map(role => <option key={role.id} value={role.id}>{role.name || 'Unnamed role'}</option>)}
                   </OptionSelect>
                 </label>

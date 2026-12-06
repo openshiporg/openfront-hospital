@@ -7,7 +7,7 @@ import { myBillAction } from '../../actions/account'
 
 type Receipt = Awaited<ReturnType<typeof confirmBillPaymentAction>>
 
-const money = (cents: number, currency: string) => (cents / 100).toLocaleString(undefined, { style: 'currency', currency })
+const money = (cents: number, currency: string) => (cents / 100).toLocaleString('en-US', { style: 'currency', currency })
 
 export function PayBillPage() {
   const params = useSearchParams()
@@ -46,7 +46,7 @@ export function PayBillPage() {
       <h1 className="sf-display sf-display--page">{confirming ? 'Confirming your payment…' : paid ? 'Payment received' : 'Payment is processing'}</h1>
       {paid && receipt && <section style={{ marginTop: '1.5rem', display: 'grid', gap: '0.5rem' }}>
         <p>Thank you. {receipt.facilityName} has received your payment.</p>
-        {receipt.amountCents != null && receipt.currency && <p>Amount paid: {(receipt.amountCents / 100).toLocaleString(undefined, { style: 'currency', currency: receipt.currency })}</p>}
+        {receipt.amountCents != null && receipt.currency && <p>Amount paid: {(receipt.amountCents / 100).toLocaleString('en-US', { style: 'currency', currency: receipt.currency })}</p>}
         {receipt.reference && <p>Reference: {receipt.reference}. Keep it: with your date of birth it shows this receipt again on this page.</p>}
       </section>}
       {!confirming && !paid && <p style={{ marginTop: '1.5rem' }}>Your card payment has not settled yet. You do not need to pay again; the facility will see it as soon as it clears.</p>}
@@ -79,7 +79,7 @@ export function PayBillPage() {
       <p className="sf-balance__amount">{money(bill.amountCents, bill.currency)}</p>
       <p style={{ marginTop: '.5rem' }}>{bill.status === 'refunded'
         ? `This payment was refunded${bill.refundedAmountCents ? ` (${money(bill.refundedAmountCents, bill.currency)})` : ''}. Nothing is due.`
-        : `Paid in full${bill.paidAt ? ` on ${new Date(bill.paidAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}` : ''}. Nothing is due.`}</p>
+        : `Paid in full${bill.paidAt ? ` on ${new Date(bill.paidAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}` : ''}. Nothing is due.`}</p>
       <p className="sf-muted" style={{ marginTop: '.25rem', fontSize: 'var(--text-sm)' }}>Reference: {bill.reference}</p>
     </section>}
     {bill?.paymentToken && <section className="sf-balance" aria-live="polite">

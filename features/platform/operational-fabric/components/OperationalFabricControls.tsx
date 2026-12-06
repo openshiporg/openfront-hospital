@@ -686,7 +686,9 @@ function Form({ title, fields, submit, action, accessibleFacilityCount }: {
           if (oneTimeSecretExpected && !secret) {
             setError('The operation was recorded, but its one-time secret was not returned. It cannot be recovered; revoke or replace the credential before using it.')
           } else {
-            setMessage(secret ? `Completed. Copy this one-time value now: ${secret}` : payload?.paymentNumber ? `Payment recorded. Payment number: ${payload.paymentNumber}` : 'Completed. The workspace has been refreshed.')
+            setMessage(secret ? `Completed. Copy this one-time value now: ${secret}` : payload?.paymentNumber ? `Payment recorded. Payment number: ${payload.paymentNumber}`
+              : payload?.refundNumber ? `Refund ${payload.status === 'succeeded' ? 'sent' : payload.status === 'failed' ? 'failed' : 'requested'}${payload.amount ? ` (${payload.amount})` : ''}. Refund number: ${payload.refundNumber}`
+              : `${title}: done.`)
           }
           setFacilityId('')
           setSelectedPatientId('')

@@ -5,6 +5,7 @@ import { DeviceTimeNotice } from '@/features/platform/components/DeviceTimeNotic
 import { deviceLocalDateTimeToIso } from '@/features/platform/lib/deviceDateTime'
 import { useDraftExitGuard } from '@/features/platform/lib/useDraftExitGuard'
 import { Loader2 } from 'lucide-react'
+import { toast } from 'sonner'
 
 import { cn } from '@/lib/utils'
 import { Notice, Pill, Track, fieldClass, labelClass, unitLabel } from '@/features/platform/components/ward'
@@ -1520,7 +1521,11 @@ export function AdmissionDischargeForm({ id, version }: { id: string; version: n
         try {
           const response = await actions.moveAdmission({ ...payload, operationKey: operationKeys.get(intent) })
           if (!response.success) setError(response.error || 'Discharge could not be verified. Retry the same disposition or refresh.')
-          else operationKeys.clear(intent)
+          else {
+            operationKeys.clear(intent)
+            // The admission leaves the active list on refresh, so the confirmation is a toast, not inline text.
+            toast.success('Patient discharged. The bed is now waiting for cleaning.')
+          }
         } catch {
           setError('Discharge could not be verified. Retry the same disposition or refresh.')
         } finally {
@@ -1559,7 +1564,10 @@ export function AdmissionTransferForm({ id, version, facilityId }: { id: string;
         try {
           const response = await actions.moveAdmission({ ...payload, operationKey: operationKeys.get(intent) })
           if (!response.success) setError(response.error || 'Transfer could not be verified. Retry the same destination or refresh.')
-          else operationKeys.clear(intent)
+          else {
+            operationKeys.clear(intent)
+            toast.success('Patient transferred. The new bed is shown on the admission; the old bed is waiting for cleaning.')
+          }
         } catch {
           setError('Transfer could not be verified. Retry the same destination or refresh.')
         } finally {

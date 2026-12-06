@@ -141,7 +141,7 @@ export function Cell({ item, field }: CellProps) {
   return (
     <span className="text-sm font-mono">
       {value !== null && value !== undefined ? 
-        Number(value).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 10 }) : 
+        Number(value).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 10 }) : 
         <span className="text-muted-foreground">—</span>
       }
     </span>
@@ -155,7 +155,7 @@ export function CardValue({ item, field }: CellProps) {
       <div className="text-sm font-medium">{field.label}</div>
       <div className="text-sm text-muted-foreground font-mono">
         {value !== null && value !== undefined ? 
-          Number(value).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 10 }) : 
+          Number(value).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 10 }) : 
           '—'
         }
       </div>

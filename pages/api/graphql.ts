@@ -15,6 +15,7 @@ import {
 } from '../../features/keystone/security/graphqlSecurity'
 import { phiReadAuditDescriptor, recordPhiReadAudit } from '../../features/keystone/security/phiReadAudit'
 import { maskGraphqlError } from '../../features/keystone/lib/graphql-error-mask'
+import { AUTH_RATE_LIMITED_MESSAGE } from '../../features/dashboard/actions/authFeedback'
 // @ts-expect-error graphql-upload ships no types for this entry point
 import processRequest from 'graphql-upload/processRequest.js'
 
@@ -34,7 +35,11 @@ const ANONYMOUS_LIMIT = production ? 120 : 2_000
 const AUTHENTICATED_LIMIT = production ? 600 : 2_000
 const NETWORK_LIMIT = production ? 1_200 : 4_000
 const GLOBAL_INGRESS_LIMIT = production ? 10_000 : 20_000
-const AUTH_ACCOUNT_LIMIT = production ? 10 : 100
+// Wrong passwords are counted per account from one network (10 / 15 min), so a stranger who knows the
+// owner's email can only lock out their own network. A wider per-account ceiling still stops guessing
+// spread over many networks.
+const AUTH_ACCOUNT_NETWORK_LIMIT = production ? 10 : 100
+const AUTH_ACCOUNT_LIMIT = production ? 100 : 1_000
 const AUTH_NETWORK_LIMIT = production ? 30 : 500
 const AUTH_GLOBAL_LIMIT = production ? 1_000 : 5_000
 const AUTH_WINDOW_SECONDS = 15 * 60
@@ -77,12 +82,16 @@ const yoga = createYoga({
         const networkAllowed = globalAllowed && await consumeSharedRateLimit(
           keystoneContext.prisma, 'authentication-network', networkIdentity, AUTH_NETWORK_LIMIT, now, AUTH_WINDOW_SECONDS,
         )
-        const accountAllowed = networkAllowed && await consumeSharedRateLimit(
+        const accountNetworkAllowed = networkAllowed && await consumeSharedRateLimit(
+          keystoneContext.prisma, 'authentication-account-network', `${attempt.accountIdentity}:${networkIdentity}`, AUTH_ACCOUNT_NETWORK_LIMIT, now, AUTH_WINDOW_SECONDS,
+        )
+        const accountAllowed = accountNetworkAllowed && await consumeSharedRateLimit(
           keystoneContext.prisma, 'authentication-account', attempt.accountIdentity, AUTH_ACCOUNT_LIMIT, now, AUTH_WINDOW_SECONDS,
         )
-        if (!globalAllowed || !networkAllowed || !accountAllowed) {
+        if (!globalAllowed || !networkAllowed || !accountNetworkAllowed || !accountAllowed) {
           await new Promise(resolve => setTimeout(resolve, 250))
-          setResultAndStopExecution({ errors: [new GraphQLError('Authentication failed.')] })
+          // Same words whether or not the account exists; says what happened and how long to wait.
+          setResultAndStopExecution({ errors: [new GraphQLError(AUTH_RATE_LIMITED_MESSAGE, { extensions: { code: 'HOSPITAL_AUTH_RATE_LIMITED' } })] })
           return
         }
       }
