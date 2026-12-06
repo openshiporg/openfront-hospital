@@ -29,7 +29,8 @@ function assertTimeZone(value, label) {
 
 assert(seed.practiceInfo?.name, 'practiceInfo.name is required')
 assert(seed.practiceInfo?.shortName, 'practiceInfo.shortName is required')
-assert(seed.practiceInfo?.supportEmail?.endsWith('.test'), 'practiceInfo.supportEmail must remain fictional')
+// The practice's public contact is the operator's real inbox (it appears on the patient site footer).
+assert(/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(seed.practiceInfo?.supportEmail || ''), 'practiceInfo.supportEmail must be a valid address')
 for (const [key, imagePath] of Object.entries(seed.practiceInfo?.media || {})) assertCanonicalImagePath(imagePath, `practiceInfo.media.${key}`)
 
 const departments = asArray(seed.departments, 'departments')
@@ -101,7 +102,9 @@ unique(patients.map(item => item.medicalRecordNumber), 'fictional MRN')
 unique(patients.map(item => item.lastName), 'patient lastName')
 for (const item of patients) {
   assert(facilitySlugs.has(item.facilitySlug), `${item.patientKey} references missing facility ${item.facilitySlug}`)
-  assert(String(item.email || '').endsWith('.test'), `${item.patientKey} email must remain fictional`)
+  // Sample patients use the reserved example.com domain (RFC 2606) and 555-01xx numbers: they read as real but never reach anyone.
+  assert(String(item.email || '').endsWith('@example.com'), `${item.patientKey} email must stay on the reserved example.com domain`)
+  assert(!item.phone || /^\+1-\d{3}-555-01\d{2}$/.test(item.phone), `${item.patientKey} phone must be a fictional 555-01xx number`)
   assert(['phone', 'sms', 'email'].includes(item.preferredContactMethod), `${item.patientKey} contact method must not imply a portal`)
 }
 const patientKeys = new Set(patients.map(item => item.patientKey))
