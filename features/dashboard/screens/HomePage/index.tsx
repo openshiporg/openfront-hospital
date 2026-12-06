@@ -13,6 +13,16 @@ import { getAdminMetaAction, getAuthenticatedUser, getListCounts } from '../../a
 import { visiblePlatformItems, visibleSidebarLists } from '../../lib/sidebarAccess'
 import { getPlatformNavItemsWithBasePath } from '@/features/platform/lib/navigation'
 import { cn } from '@/lib/utils'
+import { keystonePartialQuery } from '../../lib/keystoneClient'
+
+/** What is waiting on staff right now. Each line links to the page where it is handled, already filtered. */
+const WORK = [
+  { key: 'requested', page: 'appointments', href: '/dashboard/platform/appointments?view=needs_action&status=requested', one: 'visit request to confirm', many: 'visit requests to confirm', count: 'appointmentsCount(where: { status: { equals: "requested" } })' },
+  { key: 'waiting', page: 'appointments', href: '/dashboard/platform/appointments?view=needs_action&status=checked_in', one: 'patient checked in and waiting', many: 'patients checked in and waiting', count: 'appointmentsCount(where: { status: { equals: "checked_in" } })' },
+  { key: 'intake', page: 'intake', href: '/dashboard/platform/intake?view=needs_review', one: 'intake form to review', many: 'intake forms to review', count: 'intakeFormsCount(where: { status: { in: ["submitted", "needs_review"] } })' },
+  { key: 'admitted', page: 'inpatient', href: '/dashboard/platform/inpatient', one: 'patient admitted', many: 'patients admitted', count: 'admissionsCount(where: { status: { equals: "admitted" } })' },
+  { key: 'cleaning', page: 'inpatient', href: '/dashboard/platform/inpatient', one: 'bed waiting for cleaning', many: 'beds waiting for cleaning', count: 'bedsCount(where: { status: { equals: "cleaning" } })' },
+] as const
 
 interface ListCardProps {
   list: any
@@ -73,11 +83,18 @@ export async function HomePage() {
   const pages = visiblePlatformItems(getPlatformNavItemsWithBasePath('/dashboard'), lists as any[], viewer)
   const records = visibleSidebarLists(lists as any[], viewer)
 
-  let countData: Record<string, number> = {}
-  if (records.length > 0) {
-    const countResponse = await getListCounts(records)
-    if (countResponse.success && countResponse.data) countData = countResponse.data
-  }
+  // Counts only for pages this role can open. A count the role may not read comes back empty and its line is left out.
+  const openPages = new Set(pages.map(page => page.href.split('/platform/')[1]))
+  const work = WORK.filter(item => openPages.has(item.page))
+  // Both lookups run together so the work panel adds no wait to the home screen.
+  const [countResponse, workResponse] = await Promise.all([
+    records.length > 0 ? getListCounts(records) : null,
+    work.length > 0 ? keystonePartialQuery<Record<string, number | null>>(`query HomeWork { ${work.map(item => `${item.key}: ${item.count}`).join(' ')} }`) : null,
+  ])
+  const countData: Record<string, number> = countResponse?.success && countResponse.data ? countResponse.data : {}
+  const workCounts: Record<string, number | null | undefined> = workResponse?.success ? workResponse.data : {}
+  const waiting = work.map(item => ({ ...item, total: workCounts[item.key] })).filter(item => typeof item.total === 'number' && item.total > 0)
+  const counted = work.some(item => typeof workCounts[item.key] === 'number')
 
   const firstName = String(viewer?.name || '').trim().split(/\s+/)[0]
   const header = (
@@ -91,6 +108,27 @@ export async function HomePage() {
   return (
     <PageContainer title="Dashboard" header={header} breadcrumbs={breadcrumbs}>
       <div className="w-full max-w-5xl p-4 md:p-6 flex flex-col gap-6">
+        {counted && (
+          <section aria-labelledby="home-work-heading" className="rounded-lg border bg-card">
+            <h2 id="home-work-heading" className="border-b px-4 py-3 text-sm font-semibold">Waiting on the team</h2>
+            {waiting.length > 0 ? (
+              <ul className="divide-y">
+                {waiting.map(item => (
+                  <li key={item.key}>
+                    <Link prefetch={false} href={item.href} className="flex min-h-12 items-center gap-3 px-4 py-2 text-sm hover:bg-muted">
+                      <span className="min-w-8 text-lg font-semibold tabular-nums text-foreground">{item.total}</span>
+                      <span className="flex-1 text-foreground">{item.total === 1 ? item.one : item.many}</span>
+                      <span aria-hidden className="text-muted-foreground">Open</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="px-4 py-3 text-sm text-muted-foreground">Nothing is waiting. New visit requests and intake forms show here.</p>
+            )}
+          </section>
+        )}
+
         {pages.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 md:gap-4">
             {pages.map((page) => {
