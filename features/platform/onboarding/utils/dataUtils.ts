@@ -66,16 +66,29 @@ export function getSeedForTemplate(template: 'full' | 'minimal' | 'custom', seed
   )
   const allowedAppointmentNumbers = new Set(tpl.displayNames.appointments)
 
+  const allowedProviderKeys = new Set(
+    (seedData.providers || []).filter((provider: any) => allowedProviderLastNames.has(provider.lastName)).map((provider: any) => provider.onboardingKey)
+  )
+
+  // A smaller setup must not point at records it leaves out: a facility keeps only the departments in this setup,
+  // and a visit type keeps only the clinicians in this setup. Otherwise the setup is refused for an unknown reference.
   return {
     practiceInfo: seedData.practiceInfo,
     departments: (seedData.departments || []).filter((department: any) => allowedDepartmentCodes.has(department.code)),
-    facilities: (seedData.facilities || []).filter((facility: any) => allowedFacilitySlugs.has(facility.slug)),
-    providers: (seedData.providers || []).filter((provider: any) => allowedProviderLastNames.has(provider.lastName)),
+    facilities: (seedData.facilities || []).filter((facility: any) => allowedFacilitySlugs.has(facility.slug)).map((facility: any) => ({
+      ...facility,
+      departmentCodes: (facility.departmentCodes || []).filter((code: string) => allowedDepartmentCodes.has(code)),
+    })),
+    providers: (seedData.providers || []).filter((provider: any) => allowedProviderLastNames.has(provider.lastName) && allowedFacilitySlugs.has(provider.facilitySlug)),
     clinicians: (seedData.clinicians || []).filter(
       (clinician: any) => allowedProviderLastNames.has(clinician.providerLastName) && allowedDepartmentCodes.has(clinician.departmentCode)
     ),
-    appointmentTypes: (seedData.appointmentTypes || []).filter((item: any) => allowedAppointmentSlugs.has(item.slug)),
-    scheduleBlocks: (seedData.scheduleBlocks || []).filter((item: any) => allowedProviderLastNames.has(item.providerLastName)),
+    appointmentTypes: (seedData.appointmentTypes || []).filter((item: any) => allowedAppointmentSlugs.has(item.slug)).map((item: any) => ({
+      ...item,
+      providerKeys: (item.providerKeys || []).filter((providerKey: string) => allowedProviderKeys.has(providerKey)),
+      providerLastNames: (item.providerLastNames || []).filter((lastName: string) => allowedProviderLastNames.has(lastName)),
+    })),
+    scheduleBlocks: (seedData.scheduleBlocks || []).filter((item: any) => allowedProviderLastNames.has(item.providerLastName) && allowedFacilitySlugs.has(item.facilitySlug)),
     patients: (seedData.patients || []).filter((patient: any) => allowedPatientLastNames.has(patient.lastName)),
     appointments: (seedData.appointments || []).filter((item: any) => allowedAppointmentNumbers.has(item.appointmentNumber)),
     intakeForms: (seedData.intakeForms || []).filter((item: any) => allowedAppointmentNumbers.has(item.appointmentNumber)),

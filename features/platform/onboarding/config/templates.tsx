@@ -41,7 +41,7 @@ export const HEALTHCARE_TEMPLATES: Record<'full' | 'minimal' | 'custom', Healthc
   },
   minimal: {
     name: 'Basic Booking Setup',
-    description: 'Small seed set for testing one department, facility, clinician, visit type, schedule block, and patient.',
+    description: 'One department, facility, clinician and visit type with open hours, so patients can book right away.',
     icon: <Package className="h-5 w-5" />,
     displayNames: {
       practiceInfo: ['Northstar Family Care'],
