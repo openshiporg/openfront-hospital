@@ -35,7 +35,7 @@ export function PayBillPage() {
     let live = true
     myBillAction(linkedNumber).then(mine => {
       if (!live || !mine || mine.status === 'pending') return
-      setBill({ paymentToken: null, status: mine.status, amountCents: mine.amountCents, currency: mine.currency, facilityName: mine.facilityName, reference: mine.paymentNumber.slice(0, 12).toUpperCase(), paidAt: mine.paidAt, refundedAmountCents: mine.refundedAmountCents })
+      setBill({ paymentToken: null, status: mine.status, amountCents: mine.amountCents, currency: mine.currency, facilityName: mine.facilityName, facilityTimeZone: mine.facilityTimeZone, reference: mine.paymentNumber.slice(0, 12).toUpperCase(), paidAt: mine.paidAt, refundedAmountCents: mine.refundedAmountCents })
     }).catch(() => {})
     return () => { live = false }
   }, [linkedNumber, returnStatus])
@@ -79,7 +79,7 @@ export function PayBillPage() {
       <p className="sf-balance__amount">{money(bill.amountCents, bill.currency)}</p>
       <p style={{ marginTop: '.5rem' }}>{bill.status === 'refunded'
         ? `This payment was refunded${bill.refundedAmountCents ? ` (${money(bill.refundedAmountCents, bill.currency)})` : ''}. Nothing is due.`
-        : `Paid in full${bill.paidAt ? ` on ${new Date(bill.paidAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}` : ''}. Nothing is due.`}</p>
+        : `Paid in full${bill.paidAt ? ` on ${new Date(bill.paidAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: bill.facilityTimeZone || 'UTC' })}` : ''}. Nothing is due.`}</p>
       <p className="sf-muted" style={{ marginTop: '.25rem', fontSize: 'var(--text-sm)' }}>Reference: {bill.reference}</p>
     </section>}
     {bill?.paymentToken && <section className="sf-balance" aria-live="polite">

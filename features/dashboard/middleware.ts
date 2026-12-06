@@ -43,6 +43,16 @@ export async function checkInitStatus(request: NextRequest) {
   }
 }
 
+/** The value of a renewed keystonejs-session cookie on the internal GraphQL response, or null. */
+export function renewedSessionCookie(headers: { getSetCookie?: () => string[]; get(name: string): string | null } | null | undefined): string | null {
+  const cookies = headers?.getSetCookie?.() ?? (headers?.get('set-cookie') ? [String(headers.get('set-cookie'))] : []);
+  for (const cookie of cookies) {
+    const match = /^keystonejs-session=([^;]+)/.exec(cookie);
+    if (match && match[1] && /^[\w.*~-]{40,4096}$/.test(match[1])) return match[1];
+  }
+  return null;
+}
+
 // Get authenticated user from the request (adapted for dashboard)
 export async function getAuthenticatedUser(request: NextRequest) {
   const query = `
@@ -65,14 +75,13 @@ export async function getAuthenticatedUser(request: NextRequest) {
 
   try {
     const client = await createMiddlewareGraphQLClient(headers, request.headers);
-    const data = await client.request(query) as { 
-      authenticatedItem: any; 
-      redirectToInit: boolean 
-    };
-    
+    const { data, headers: responseHeaders } = await client.rawRequest<{ authenticatedItem: any; redirectToInit: boolean }>(query);
+
     return {
       user: data.authenticatedItem,
-      redirectToInit: data.redirectToInit
+      redirectToInit: data.redirectToInit,
+      // A renewed session token (issued while the user keeps working) is passed on to the browser by the proxy.
+      renewedSessionCookie: data.authenticatedItem ? renewedSessionCookie(responseHeaders) : null,
     };
   } catch (error) {
     // Over the per-user GraphQL budget is not signed out: say so instead of sending the user to sign in.

@@ -6325,6 +6325,7 @@ type BillLookupResult {
   amountCents: Int!
   currency: String!
   facilityName: String!
+  facilityTimeZone: String!
   reference: String!
   paidAt: DateTime
   refundedAmountCents: Int!

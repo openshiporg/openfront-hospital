@@ -26,6 +26,16 @@ interface FilterBarProps {
   selectedFields?: Set<string>
 }
 
+const SEARCH_BOOKKEEPING = /hash$|^actorReference$|lockKey$|providerId$|^securityVersion$|token|^content$|^metadata$/i
+
+/** Up to four staff-readable labels for the fields a list search matches. */
+export function searchPlaceholderLabels(searchFields: string[] | undefined, fields: Record<string, { label?: string }>): string[] {
+  return (searchFields || [])
+    .filter(path => !SEARCH_BOOKKEEPING.test(path) && fields[path]?.label)
+    .slice(0, 4)
+    .map(path => String(fields[path].label))
+}
+
 export function FilterBar({ list, selectedFields = new Set() }: FilterBarProps) {
   const router = useRouter()
   const pathname = usePathname()
@@ -73,11 +83,9 @@ export function FilterBar({ list, selectedFields = new Set() }: FilterBarProps) 
     setSearchString(searchParams?.get("search") || "")
   }, [searchParams])
 
-  // Get searchable field labels for placeholder
-  const searchableFields = Object.values(enhancedFields).filter((field: any) => 
-    field.controller?.filter && Object.keys(field.controller.filter.types || {}).length > 0
-  )
-  const searchLabels = searchableFields.map((field: any) => field.label)
+  // The placeholder names what the search box really looks in (the list's search fields), in staff words:
+  // server bookkeeping is left out and a long list is cut to the first few.
+  const searchLabels = searchPlaceholderLabels(list.initialSearchFields, enhancedFields)
 
   return (
     <div>
@@ -97,11 +105,8 @@ export function FilterBar({ list, selectedFields = new Set() }: FilterBarProps) 
               className="pl-9 w-full h-10 rounded-lg placeholder:text-muted-foreground/80"
               value={searchString}
               onChange={(e) => setSearchString(e.target.value)}
-              placeholder={`Search by ${
-                searchLabels.length
-                  ? searchLabels.join(", ").toLowerCase()
-                  : "ID"
-              }`}
+              placeholder={searchLabels.length ? `Search by ${searchLabels.join(", ").toLowerCase()}` : "Search"}
+              aria-label={`Search ${String(list.plural || list.label || "records").toLowerCase()}`}
             />
           </form>
         </div>

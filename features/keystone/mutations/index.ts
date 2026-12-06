@@ -498,7 +498,7 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
         replayed: Boolean
       }
 
-      type BillLookupResult { paymentToken: String, status: String!, amountCents: Int!, currency: String!, facilityName: String!, reference: String!, paidAt: DateTime, refundedAmountCents: Int! }
+      type BillLookupResult { paymentToken: String, status: String!, amountCents: Int!, currency: String!, facilityName: String!, facilityTimeZone: String!, reference: String!, paidAt: DateTime, refundedAmountCents: Int! }
       type PatientBill { paymentNumber: String!, status: String!, amountCents: Int!, refundedAmountCents: Int!, currency: String!, facilityName: String!, facilityTimeZone: String!, createdAt: DateTime!, paidAt: DateTime }
       type Query {
         episodePolicyWorkspace(facilityId: ID!, beforeRevision: Int, take: Int): JSON!

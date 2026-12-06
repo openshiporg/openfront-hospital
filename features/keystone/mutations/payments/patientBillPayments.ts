@@ -20,14 +20,14 @@ export async function lookupPatientBill(_root: unknown, { paymentNumber, dateOfB
   const headers = Object.fromEntries(Object.entries((context.req as any)?.headers || {}).map(([key, value]) => [key.toLowerCase(), value as string]))
   const identity = requestIdentity(headers, (context.req as any)?.socket?.remoteAddress)
   if (!await consumeSharedRateLimit(prisma, 'public-bill-lookup-network', identity, process.env.NODE_ENV === 'production' ? 8 : 100, new Date(), 60)) throw new HospitalRefusal('Unable to locate a balance')
-  const include = { patient: { select: { dateOfBirth: true } }, facility: { select: { name: true } } }
+  const include = { patient: { select: { dateOfBirth: true } }, facility: { select: { name: true, timeZone: true } } }
   // The receipt shows a short reference (PAY- and the first 8 characters); it finds the bill too when exactly one bill starts with it.
   let match = short
     ? await prisma.patientPayment.findMany({ where: { paymentNumber: { startsWith: number } }, include, take: 2 }).then((rows: any[]) => rows.length === 1 ? rows[0] : null)
     : await prisma.patientPayment.findUnique({ where: { paymentNumber: number }, include })
   if (!match || !['pending', 'succeeded', 'refunded'].includes(match.status) || !match.patient?.dateOfBirth || new Date(match.patient.dateOfBirth).toISOString().slice(0, 10) !== dateOfBirth) throw new HospitalRefusal('Unable to locate a balance')
   const facilityName = match.facility?.name || 'Healthcare facility'
-  const receipt = { status: match.status, amountCents: match.amountCents, currency: match.currency, facilityName, reference: match.paymentNumber.slice(0, 12).toUpperCase(), paidAt: match.receivedAt || null, refundedAmountCents: match.refundedAmountCents || 0 }
+  const receipt = { status: match.status, amountCents: match.amountCents, currency: match.currency, facilityName, facilityTimeZone: match.facility?.timeZone || 'UTC', reference: match.paymentNumber.slice(0, 12).toUpperCase(), paidAt: match.receivedAt || null, refundedAmountCents: match.refundedAmountCents || 0 }
   // A paid or refunded bill is shown as a receipt and can never be paid again: no payment token is issued for it.
   if (match.status !== 'pending') return { ...receipt, paymentToken: null }
   const secret = process.env.SESSION_SECRET || ''

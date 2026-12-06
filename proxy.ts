@@ -23,7 +23,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // Get authenticated user once
-  const { user, redirectToInit, rateLimited } = await getAuthenticatedUser(request);
+  const { user, redirectToInit, rateLimited, renewedSessionCookie } = await getAuthenticatedUser(request);
   if (rateLimited) return tooManyRequestsResponse(request);
 
   // If redirectToInit is true (no users exist) and user is on storefront, redirect to dashboard init
@@ -38,7 +38,18 @@ export async function proxy(request: NextRequest) {
   if (!response) {
     return handleStorefrontRoutes(request, user);
   }
-  
+
+  // Working in the dashboard keeps the session alive: hand the renewed 30 minute token to the browser.
+  if (renewedSessionCookie) {
+    response.cookies.set("keystonejs-session", renewedSessionCookie, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 30,
+    });
+  }
+
   return response;
 }
 

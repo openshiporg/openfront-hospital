@@ -214,11 +214,19 @@ export function Field(props: FieldProps) {
 }
 
 // Cell component for list view
+/** Stored codes such as "progress_note" or "checked_in" read as words in lists ("Progress note"); the code stays in a tooltip. */
+export function codeWords(value: unknown): string | null {
+  if (typeof value !== 'string' || !/^[a-z][a-z0-9]*(?:_[a-z0-9]+)+$/.test(value)) return null
+  const text = value.replace(/_/g, ' ')
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
 export function Cell({ item, field }: CellProps) {
   const value = item[field.path]
+  const words = codeWords(value)
   return (
-    <span className="text-sm">
-      {value || <span className="text-gray-400">—</span>}
+    <span className="text-sm" title={words ? value : undefined}>
+      {words || value || <span className="text-gray-400">—</span>}
     </span>
   )
 }
@@ -228,7 +236,7 @@ export function CardValue({ item, field }: CellProps) {
   return (
     <div>
       <div className="text-sm font-medium">{field.label}</div>
-      <div className="text-sm text-gray-600">{item[field.path] || '—'}</div>
+      <div className="text-sm text-gray-600">{codeWords(item[field.path]) || item[field.path] || '—'}</div>
     </div>
   )
 }

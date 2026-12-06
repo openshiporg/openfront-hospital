@@ -24,6 +24,20 @@ export function resolveSessionPolicy(environment: SessionEnvironment = process.e
   }
 }
 
+// Staff stay signed in while they work: the 30 minute limit counts from the last request, not from sign-in
+// (HIPAA automatic logoff is an idle rule), and a session is renewed for at most one 12 hour shift.
+export const SESSION_RENEW_AFTER_MS = 5 * 60 * 1000
+export const SESSION_ABSOLUTE_LIMIT_MS = 12 * 60 * 60 * 1000
+
+/** Whether a valid session should get a fresh 30 minute token now. A token with no stamps predates renewal. */
+export function sessionRenewal(stamps: { issuedAt?: unknown; startedAt?: unknown } | null | undefined, now = Date.now()) {
+  const issuedAt = Number(stamps?.issuedAt)
+  const startedAt = Number(stamps?.startedAt)
+  if (!Number.isFinite(issuedAt) || !Number.isFinite(startedAt) || issuedAt <= 0 || startedAt <= 0) return { renew: true, startedAt: now }
+  if (now - startedAt >= SESSION_ABSOLUTE_LIMIT_MS) return { renew: false, startedAt }
+  return { renew: now - issuedAt >= SESSION_RENEW_AFTER_MS, startedAt }
+}
+
 export function createSessionStrategy(environment: SessionEnvironment = process.env) {
   const sealed = statelessSessions<any>(resolveSessionPolicy(environment))
   return {
@@ -40,7 +54,7 @@ export function createSessionStrategy(environment: SessionEnvironment = process.
           context,
           data: {
             ...data,
-            data: { ...(data.data || {}), securityVersion: Number(user.securityVersion || 1) },
+            data: { ...(data.data || {}), securityVersion: Number(user.securityVersion || 1), issuedAt: Date.now(), startedAt: Date.now() },
           },
         })
       }
@@ -55,6 +69,15 @@ export function createSessionStrategy(environment: SessionEnvironment = process.
         include: { role: true },
       })
       if (!user || Number(issued.data?.securityVersion || 1) !== Number(user.securityVersion || 1)) return undefined
+      const renewal = sessionRenewal(issued.data)
+      if (renewal.renew && context?.res && !context.res.headersSent) {
+        try {
+          await sealed.start({
+            context,
+            data: { itemId: user.id, listKey: 'User', data: { securityVersion: Number(user.securityVersion || 1), issuedAt: Date.now(), startedAt: renewal.startedAt } },
+          })
+        } catch { /* the current token is still valid; renewal is retried on the next request */ }
+      }
       return {
         itemId: user.id,
         listKey: 'User',
