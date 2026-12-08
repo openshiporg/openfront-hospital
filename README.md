@@ -18,6 +18,8 @@ Openfront Hospital is a self-hostable care-booking and hospital-operations appli
 |---|---|
 | **Storefront** | [hospital.openship.org](https://hospital.openship.org) |
 | **Dashboard** | [hospital.openship.org/dashboard](https://hospital.openship.org/dashboard) |
+| **User** | `hospital@openship.org` |
+| **Password** | `6gTrQUNbf2537dndg6Tbr2c9` |
 
 [Learn more →](https://openship.org/products/openfront-hospital)
 
