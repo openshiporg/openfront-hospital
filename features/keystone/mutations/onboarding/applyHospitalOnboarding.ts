@@ -339,6 +339,8 @@ export default async function applyHospitalOnboarding(
     }
 
     const referenceDates = new Set<string>()
+    // Hours are written in one batch below: one statement per block made setup slow enough to time out on a distant database.
+    const scheduleRows: any[] = []
     for (const input of scheduleBlocksInput) {
       const onboardingKey = key(input.onboardingKey, 'Schedule onboarding key')
       const provider = providers[key(input.providerKey, `Schedule block ${onboardingKey} provider key`)]
@@ -369,12 +371,27 @@ export default async function applyHospitalOnboarding(
         locationName: bounded(input.locationName || facility.name, 'Schedule location', 300),
         notes: bounded(input.notes, 'Schedule notes', 2_000),
       }
-      await prisma.providerScheduleBlock.upsert({ where: { onboardingKey: weekKey }, create: data, update: data })
+      scheduleRows.push(data)
       }
+    }
+    const existingBlocks = await prisma.providerScheduleBlock.findMany({
+      where: { onboardingKey: { in: scheduleRows.map(row => row.onboardingKey) } },
+    })
+    const existingByKey = new Map<string, any>(existingBlocks.map((block: any) => [block.onboardingKey, block]))
+    const newRows = scheduleRows.filter(row => !existingByKey.has(row.onboardingKey))
+    if (newRows.length) await prisma.providerScheduleBlock.createMany({ data: newRows })
+    // Pressing setup again only rewrites the hours that differ.
+    for (const row of scheduleRows) {
+      const current = existingByKey.get(row.onboardingKey)
+      if (!current) continue
+      const changed = Object.entries(row).some(([field, value]) => value instanceof Date
+        ? new Date(current[field]).getTime() !== value.getTime()
+        : current[field] !== value)
+      if (changed) await prisma.providerScheduleBlock.update({ where: { id: current.id }, data: row })
     }
 
     return { departments, facilities, providers, appointmentTypes, referenceDates: [...referenceDates].sort() }
-  }, { timeout: 60_000 })
+  }, { timeout: 180_000 })
 
   const patients: Record<string, any> = {}
   for (const input of patientsInput) {

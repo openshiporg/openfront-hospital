@@ -232,7 +232,7 @@ export default async function registerPatient(root: unknown, args: Args, context
         include: { identifier: true },
       })
       return completedDto(registration, false)
-    }, { isolationLevel: 'Serializable' })
+    }, { isolationLevel: 'Serializable', timeout: 30_000 })
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && ['P2002', 'P2034'].includes(error.code)) {
       throw new HospitalRefusal('Registration conflicted with another request; retry with the same idempotency key')
