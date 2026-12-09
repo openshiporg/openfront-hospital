@@ -138,7 +138,13 @@ export async function guardEpisodeChild(context: any, input: any, action: Episod
   const applied = receipt?.result?.episodeReceipt?.policy?.definition
   const originalEligibility = applied ? episodeEligibility({ status: encounter?.status || 'unbound_legacy', discharged,
     receiptPresent: true, policy: validateEpisodePolicy(applied), action, humanReviewed }) : eligibility
-  if (!replayOnly && (!eligibility.allowed || !originalEligibility.allowed)) throw new HospitalRefusal(`Episode action denied: ${!originalEligibility.allowed ? originalEligibility.code : eligibility.code}`)
+  if (!replayOnly && (!eligibility.allowed || !originalEligibility.allowed)) {
+    const code = !originalEligibility.allowed ? originalEligibility.code : eligibility.code
+    // The one refusal front-desk staff meet in daily work says what to do next; the rest keep their policy code.
+    throw new HospitalRefusal(code === 'new_encounter_required'
+      ? 'This needs a new encounter: the chosen encounter is closed, or the patient was discharged before. Open an encounter for the patient on the Encounters page, then choose it here.'
+      : `Episode action denied: ${code}`)
+  }
   return { context: current, policy, eligibility }
 }
 

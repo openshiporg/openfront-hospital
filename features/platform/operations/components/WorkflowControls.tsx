@@ -6,6 +6,7 @@ import { deviceLocalDateTimeToIso } from '@/features/platform/lib/deviceDateTime
 import { useDraftExitGuard } from '@/features/platform/lib/useDraftExitGuard'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { PUBLIC_REQUEST_ERROR } from '@/features/dashboard/lib/security'
 
 import { cn } from '@/lib/utils'
 import { Notice, Pill, Track, fieldClass, labelClass, unitLabel } from '@/features/platform/components/ward'
@@ -1093,6 +1094,13 @@ function OperationForm({ title, description, fields, submitLabel, onSubmit, reco
           const response = await onSubmit(structuredClone(request))
             if (!response.success) {
               setError(response.error || `${title} could not be verified. Retry the same details or refresh before starting a new action.`)
+              // A refusal in the server's own words is a definite answer: nothing was saved, so the form unlocks for a correction.
+              if (response.error && response.error !== PUBLIC_REQUEST_ERROR) {
+                operationKeys.clear(lastIntent.current || intent)
+                lastIntent.current = null
+                originalRequest.current = null
+                setSavedRequest(null)
+              }
               return
             }
             operationKeys.clear(lastIntent.current || intent)

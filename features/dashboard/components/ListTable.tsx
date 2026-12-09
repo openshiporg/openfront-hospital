@@ -13,6 +13,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useDashboard } from '../context/DashboardProvider';
 import { Pagination } from './Pagination';
 import { getFieldViews } from '../views/registry';
+import { codeWords } from '../views/text';
 import { deleteManyItemsAction } from '../actions/item-actions';
 import { queryKeys } from '../lib/queryKeys';
 
@@ -146,7 +147,7 @@ export function ListTable({
           href={`${basePath}/${list.path}/${encodeURIComponent(item.id)}`}
           className="font-medium text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 hover:underline"
         >
-          {item[fieldKey]?.toString() || item.id}
+          {codeWords(item[fieldKey]) || item[fieldKey]?.toString() || item.id}
         </Link>
       );
     }
