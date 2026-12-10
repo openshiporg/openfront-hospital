@@ -25,6 +25,17 @@ export function validateEpisodePolicy(value: unknown): EpisodePolicyDefinition {
   return { ...definition } as EpisodePolicyDefinition
 }
 
+/**
+ * Whether a discharged stay ends the episode for this action. A bed discharge ends the inpatient stay, not the
+ * documentation: while the encounter is still open the team writes the discharge summary, finishes orders placed
+ * during the stay and charts late observations, until someone closes the encounter. A further admission is
+ * different: it always needs its own encounter, and so does care bound to no encounter at all. Results, corrections
+ * and claims keep answering to the facility's policy from the moment of discharge.
+ */
+export function dischargeEndsEpisode(action: EpisodeAction, input: { encounterId?: unknown; attendingProviderId?: unknown }) {
+  return action !== 'new_care' || !input.encounterId || Boolean(input.attendingProviderId)
+}
+
 export function episodeEligibility(input: {
   status: string; discharged?: boolean; receiptPresent: boolean; policy: EpisodePolicyDefinition | null;
   action: EpisodeAction; humanReviewed?: boolean;

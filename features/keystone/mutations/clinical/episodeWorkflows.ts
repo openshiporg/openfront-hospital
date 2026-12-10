@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { appendAudit } from '../operational/evidence'
 import { lockTransitionOperation, recordTransition, transitionEvidence } from '../transitionEvidence'
-import { assertEpisodeTuple, episodeDigest, episodeEligibility, requireHumanEpisodeReview, validateEpisodePolicy } from './episodePolicy'
+import { assertEpisodeTuple, dischargeEndsEpisode, episodeDigest, episodeEligibility, requireHumanEpisodeReview, validateEpisodePolicy } from './episodePolicy'
 import { currentEpisodeActor, effectiveEpisodePolicy, lockCurrentEncounter, lockEpisodeFacility } from './episodeFence'
 import { HospitalRefusal } from '../../lib/constraint-errors'
 
@@ -119,7 +119,8 @@ export async function episodeClosureWorkspace(_root: unknown, args: any, context
     const applied = closure?.result?.episodeReceipt?.policy?.definition || null
     // Eligibility is metadata only. Never retrieve children through a sudo parent.
     const eligibility = ['new_care', 'late_result', 'correction', 'claim', 'cancel_evidence', 'retention_evidence'].map((action: any) => {
-      const base = { status: scope.encounter.status, discharged, receiptPresent: Boolean(closure?.result?.episodeReceipt), action, humanReviewed: false }
+      // Charting on this encounter stays open after a bed discharge, as the guard decides it (dischargeEndsEpisode).
+      const base = { status: scope.encounter.status, discharged: discharged && dischargeEndsEpisode(action, { encounterId: args.encounterId }), receiptPresent: Boolean(closure?.result?.episodeReceipt), action, humanReviewed: false }
       const effective = episodeEligibility({ ...base, policy: policy?.definition || null })
       const original = applied ? episodeEligibility({ ...base, policy: applied }) : effective
       return { action, allowed: effective.allowed && original.allowed, code: !original.allowed ? original.code : effective.code }

@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import { episodeEligibility, episodeTuple, validateEpisodePolicy, type EpisodeAction } from './episodePolicy'
+import { dischargeEndsEpisode, episodeEligibility, episodeTuple, validateEpisodePolicy, type EpisodeAction } from './episodePolicy'
 import { HospitalRefusal } from '../../lib/constraint-errors'
 
 export const EPISODE_DENIED = 'Current episode authority or scope could not be verified'
@@ -124,7 +124,7 @@ export async function guardEpisodeChild(context: any, input: any, action: Episod
       encounter = scoped.encounter
     }
   }
-  const discharged = Boolean(await current.prisma.admission.findFirst({ where: {
+  const discharged = dischargeEndsEpisode(action, input) && Boolean(await current.prisma.admission.findFirst({ where: {
     facilityId: input.facilityId, patientId: input.patientId, status: 'discharged',
     ...(input.encounterId ? { encounterId: input.encounterId } : {}),
   }, select: { id: true } }))
