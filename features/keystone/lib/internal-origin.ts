@@ -19,11 +19,22 @@ export function internalGraphqlEndpoint(port?: string): string | null {
 type HeaderReader = { get(name: string): string | null }
 
 /**
- * The END user's real client address from the incoming request (x-real-ip on Railway), so every
- * visitor keeps their own bucket. Never a constant shared by all visitors.
+ * The END user's real client address from the incoming request, so every visitor keeps their own bucket. Never a
+ * constant shared by all visitors. Behind a declared proxy chain (TRUST_PROXY=1) it is the address the proxies
+ * vouch for, the same one the GraphQL endpoint counts; entries a client put in front of the chain are ignored.
  */
-export function clientSourceFromHeaders(headers: HeaderReader | null | undefined): string | null {
+export function clientSourceFromHeaders(
+  headers: HeaderReader | null | undefined,
+  environment: Record<string, string | undefined> = process.env,
+): string | null {
   if (!headers) return null
+  if (environment.TRUST_PROXY === '1' && !environment.RAILWAY_ENVIRONMENT) {
+    const chain = (headers.get('x-forwarded-for') || '').split(',').map(value => value.trim()).filter(Boolean)
+    const configuredHops = Number(environment.TRUST_PROXY_HOPS || 1)
+    const hops = Number.isInteger(configuredHops) && configuredHops > 0 ? configuredHops : 1
+    const vouched = chain[chain.length - hops]
+    if (vouched) return vouched
+  }
   const realIp = (headers.get('x-real-ip') || '').split(',')[0]?.trim()
   if (realIp) return realIp
   const forwarded = (headers.get('x-forwarded-for') || '').split(',')[0]?.trim()

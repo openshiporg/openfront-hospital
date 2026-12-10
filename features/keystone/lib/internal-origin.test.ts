@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { createHash, createHmac } from 'node:crypto'
 import test from 'node:test'
 
-import { requestIdentity } from '../security/graphqlSecurity'
+import { hasSafeGraphqlOrigin, requestIdentity } from '../security/graphqlSecurity'
+import { dischargeEndsEpisode, episodeEligibility } from '../mutations/clinical/episodePolicy'
 import { signInternalClientIdentity } from '../security/internalIdentity'
 import {
   clientSourceFromHeaders,
@@ -28,6 +29,42 @@ test('source is the end user real IP, never a shared constant', () => {
   assert.equal(clientSourceFromHeaders(h({ 'x-forwarded-for': '198.51.100.2, 10.0.0.1' })), '198.51.100.2')
   assert.equal(clientSourceFromHeaders(h({})), null)
   assert.equal(clientSourceFromHeaders(null), null)
+})
+
+test('behind a declared proxy chain the source is the vouched hop, not what the client put in front', () => {
+  const h = (o: Record<string, string>) => ({ get: (n: string) => o[n] ?? null })
+  const env = { TRUST_PROXY: '1', TRUST_PROXY_HOPS: '2' }
+  assert.equal(clientSourceFromHeaders(h({ 'x-forwarded-for': '203.0.113.7, 10.0.0.1' }), env), '203.0.113.7')
+  assert.equal(clientSourceFromHeaders(h({ 'x-forwarded-for': '1.2.3.4, 203.0.113.7, 10.0.0.1', 'x-real-ip': '1.2.3.4' }), env), '203.0.113.7')
+})
+
+test('the GraphQL origin check never reads X-Forwarded-Host', () => {
+  const post = (headers: Record<string, string>) => ({ 'content-type': 'application/json', ...headers })
+  const env = { TRUST_PROXY: '1', PUBLIC_APP_URL: 'https://hospital.example.org' }
+  // A page on another site cannot pass by sending its own forwarded host.
+  assert.equal(hasSafeGraphqlOrigin('POST', post({ origin: 'https://evil.example', host: 'box.internal', 'x-forwarded-host': 'evil.example' }), env), false)
+  assert.equal(hasSafeGraphqlOrigin('POST', post({ origin: 'https://evil.example', host: 'box.internal', 'x-forwarded-host': 'evil.example' }), {}), false)
+  // The configured public address passes behind an edge that rewrites Host; so does the Host itself.
+  assert.equal(hasSafeGraphqlOrigin('POST', post({ origin: 'https://hospital.example.org', host: 'box.internal' }), env), true)
+  assert.equal(hasSafeGraphqlOrigin('POST', post({ origin: 'https://box.internal', host: 'box.internal' }), env), true)
+  assert.equal(hasSafeGraphqlOrigin('POST', post({ origin: 'https://hospital.example.org', host: 'hospital.example.org' }), {}), true)
+  assert.equal(hasSafeGraphqlOrigin('POST', post({ origin: 'https://app.up.railway.app', host: 'internal' }), { RAILWAY_PUBLIC_DOMAIN: 'app.up.railway.app' }), true)
+  assert.equal(hasSafeGraphqlOrigin('POST', post({ origin: 'https://other.example', host: 'box.internal' }), env), false)
+})
+
+test('a bed discharge leaves the open encounter writable; a further admission needs a new encounter', () => {
+  // Discharge summary, finishing an order, late vitals: bound to the encounter, no admitting provider.
+  assert.equal(dischargeEndsEpisode('new_care', { encounterId: 'enc' }), false)
+  // Admitting again on the same encounter, or care bound to no encounter.
+  assert.equal(dischargeEndsEpisode('new_care', { encounterId: 'enc', attendingProviderId: 'p' }), true)
+  assert.equal(dischargeEndsEpisode('new_care', {}), true)
+  // Results, corrections and claims still answer to the facility policy once the patient is discharged.
+  assert.equal(dischargeEndsEpisode('claim', { encounterId: 'enc' }), true)
+  assert.equal(dischargeEndsEpisode('late_result', { encounterId: 'enc' }), true)
+  assert.equal(episodeEligibility({ status: 'open', discharged: false, receiptPresent: false, policy: null, action: 'new_care' }).allowed, true)
+  assert.deepEqual(episodeEligibility({ status: 'open', discharged: true, receiptPresent: false, policy: null, action: 'new_care' }), { allowed: false, code: 'new_encounter_required' })
+  // Closing the encounter is what ends the documentation.
+  assert.equal(episodeEligibility({ status: 'closed', discharged: false, receiptPresent: false, policy: null, action: 'new_care' }).allowed, false)
 })
 
 test('signed headers are produced for a source and secret, and distinct per visitor', () => {

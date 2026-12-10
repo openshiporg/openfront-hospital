@@ -460,16 +460,34 @@ export function requestIdentity(
   return socketAddress || 'unknown-local-client'
 }
 
-export function hasSafeGraphqlOrigin(method: string | undefined, headers: Record<string, string | string[] | undefined>) {
+/**
+ * Hosts this installation answers on: the configured public address when there is one, and the Host header the
+ * request arrived with. X-Forwarded-Host is never read: any client can send it.
+ */
+function ownHosts(headers: Record<string, string | string[] | undefined>, environment: Record<string, string | undefined>) {
+  const hosts = new Set<string>()
+  const host = String(headers.host || '').split(',')[0]?.trim().toLowerCase()
+  if (host) hosts.add(host)
+  for (const value of [environment.PUBLIC_APP_URL, environment.SMTP_STORE_LINK]) {
+    try { if (value) hosts.add(new URL(value).host.toLowerCase()) } catch { /* not an address */ }
+  }
+  const domain = String(environment.RAILWAY_PUBLIC_DOMAIN || '').trim().toLowerCase()
+  if (domain) hosts.add(domain)
+  return hosts
+}
+
+export function hasSafeGraphqlOrigin(
+  method: string | undefined,
+  headers: Record<string, string | string[] | undefined>,
+  environment: Record<string, string | undefined> = process.env,
+) {
   if (String(method || 'POST').toUpperCase() !== 'POST') return true
   const contentType = String(headers['content-type'] || '').toLowerCase()
   if (!contentType.startsWith('application/json')) return false
   const origin = String(headers.origin || '').trim()
   if (!origin) return true
-  const trustProxy = process.env.TRUST_PROXY === '1' || Boolean(process.env.RAILWAY_ENVIRONMENT)
-  const host = String((trustProxy ? headers['x-forwarded-host'] : '') || headers.host || '').split(',')[0]?.trim().toLowerCase()
   try {
-    return new URL(origin).host.toLowerCase() === host
+    return ownHosts(headers, environment).has(new URL(origin).host.toLowerCase())
   } catch {
     return false
   }
