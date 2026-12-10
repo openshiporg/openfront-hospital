@@ -1439,23 +1439,36 @@ export function ClaimCreateForm({ options }: { options: Pick<OperationsWorkspace
   )
 }
 
-function InlineAction({ label, onRun, onComplete, variant = 'outline' }: { label: string; onRun: () => Promise<ActionResponse>; onComplete?: () => void; variant?: 'outline' | 'default' }) {
+function InlineAction({ label, onRun, onComplete, variant = 'outline', settlesOn }: { label: string; onRun: () => Promise<ActionResponse>; onComplete?: () => void; variant?: 'outline' | 'default'; settlesOn?: string }) {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
+  // A row action stays busy until the refreshed row arrives (its `settlesOn` changes). Releasing it earlier lets a
+  // second press send the old version, which the server refuses with "changed; refresh before retrying".
+  const [awaitingRow, setAwaitingRow] = useState<string | null>(null)
+  const waitingForRow = awaitingRow !== null && awaitingRow === settlesOn
+  useEffect(() => {
+    if (!waitingForRow) return
+    const release = setTimeout(() => setAwaitingRow(null), 15_000)
+    return () => clearTimeout(release)
+  }, [waitingForRow])
+  const busy = pending || waitingForRow
   return (
     <span className="inline-flex min-w-0 flex-col items-start gap-1">
       <Track>
       <Pill
         size="sm"
         variant={variant === 'default' ? 'primary' : 'raised'}
-        disabled={pending}
+        disabled={busy}
         onClick={async () => {
           setPending(true)
           setError('')
           try {
             const response = await onRun()
             if (!response.success) setError(response.error || `${label} could not be verified. Retry the same action or refresh.`)
-            else onComplete?.()
+            else {
+              onComplete?.()
+              if (settlesOn !== undefined) setAwaitingRow(settlesOn)
+            }
           } catch {
             setError(`${label} could not be verified. Retry the same action or refresh.`)
           } finally {
@@ -1463,7 +1476,7 @@ function InlineAction({ label, onRun, onComplete, variant = 'outline' }: { label
           }
         }}
       >
-        {pending && <Loader2 className="animate-spin" />}
+        {busy && <Loader2 className="animate-spin" />}
         {label}
       </Pill>
       </Track>
@@ -1496,7 +1509,7 @@ export function TransitionButton({ kind, id, toStatus, version, label }: { kind:
   const operationKeys = useOperationKeys()
   const intent = `${kind}:${id}:${toStatus}:${version}`
   const [originalLabTransition, setOriginalLabTransition] = useState<{ id: string; toStatus: string; version: number; operationKey: string; intent: string } | null>(null)
-  return <InlineAction label={originalLabTransition ? 'Retry exact original lab transition' : label || nextStepLabel(toStatus)} onRun={() => {
+  return <InlineAction settlesOn={intent} label={originalLabTransition ? 'Retry exact original lab transition' : label || nextStepLabel(toStatus)} onRun={() => {
     if (kind !== 'result') return move(id, toStatus, version, operationKeys.get(intent))
     const original = originalLabTransition || { id, toStatus, version, operationKey: operationKeys.get(intent), intent }
     setOriginalLabTransition(original)
@@ -1607,12 +1620,12 @@ export function RefreshTimedStatesButton() {
 export function BedButton({ id, toStatus, version }: { id: string; toStatus: string; version: number }) {
   const operationKeys = useOperationKeys()
   const intent = `bed:${id}:${toStatus}:${version}`
-  return <InlineAction label={nextStepLabel(toStatus)} onRun={() => actions.setBedReadiness(id, toStatus, version, operationKeys.get(intent))} onComplete={() => operationKeys.clear(intent)} />
+  return <InlineAction settlesOn={intent} label={nextStepLabel(toStatus)} onRun={() => actions.setBedReadiness(id, toStatus, version, operationKeys.get(intent))} onComplete={() => operationKeys.clear(intent)} />
 }
 
 export function ClaimButton({ id, toStatus, version }: { id: string; toStatus: string; version: number }) {
   const label = nextStepLabel(toStatus)
   const operationKeys = useOperationKeys()
   const intent = `claim:${id}:${toStatus}:${version}`
-  return <InlineAction label={label} onRun={() => actions.moveInsuranceClaim({ claimId: id, toStatus, expectedVersion: version, reasonCode: 'operator_action', operationKey: operationKeys.get(intent) })} onComplete={() => operationKeys.clear(intent)} />
+  return <InlineAction settlesOn={intent} label={label} onRun={() => actions.moveInsuranceClaim({ claimId: id, toStatus, expectedVersion: version, reasonCode: 'operator_action', operationKey: operationKeys.get(intent) })} onComplete={() => operationKeys.clear(intent)} />
 }
