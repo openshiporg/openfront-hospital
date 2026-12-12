@@ -1,4 +1,4 @@
-![openfront-hospital](.github/logo.svg)
+![openfront-hospital](https://github.com/user-attachments/assets/0c63a13f-f1ed-4ce2-a508-8ae13ce68c36)
 
 ![Openfront Hospital](https://openship.org/og/openfront-hospital.png)
 
