@@ -66,7 +66,7 @@ export async function LocationsPage() {
               const lines = facilityAddress(facility)
               const phoneHref = facility.phone ? publicPhoneHref(facility.phone) : ''
               return (
-                <li key={facility.id} className="sf-site">
+                <li key={facility.id} id={`location-${facility.id}`} className="sf-site" style={{ scrollMarginTop: "6rem" }}>
                   <Photo src={facility.photoUrl} alt={facility.photoAltText || facility.name} />
                   <div className="sf-site__body">
                     <div>
@@ -83,7 +83,7 @@ export async function LocationsPage() {
                       {facility.timeZone && <div><dt>Times shown in</dt><dd>{directoryZoneLabel(facility.timeZone)}</dd></div>}
                       {here && here.providers.size > 0 && (
                         <div><dt>Clinicians</dt><dd>{[...here.providers.values()].map((provider, index) => (
-                          <span key={provider.id}>{index > 0 ? ', ' : ''}<Link className="sf-text-link" href={`/providers/${provider.id}`}>{provider.name}</Link></span>
+                          <span key={provider.id}>{index > 0 ? ', ' : ''}<Link className="sf-text-link" href={`/providers/${provider.id}?fromLocation=${encodeURIComponent(facility.id)}`}>{provider.name}</Link></span>
                         ))}</dd></div>
                       )}
                     </dl>

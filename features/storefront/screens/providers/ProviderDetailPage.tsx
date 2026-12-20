@@ -9,7 +9,10 @@ import { Photo } from '@/features/storefront/components/Photo'
 import { facilityAddress, getPublicCareDirectory } from '@/features/storefront/lib/data/directory'
 import { getHospitalBranding } from '@/features/storefront/lib/data/branding'
 
-export async function ProviderDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export async function ProviderDetailPage({ params, searchParams }: {
+  params: Promise<{ id: string }>
+  searchParams?: Promise<{ fromLocation?: string | string[] }>
+}) {
   const [{ id }, profile, providers, appointmentTypes, directory] = await Promise.all([
     params,
     getHospitalBranding(),
@@ -29,11 +32,17 @@ export async function ProviderDetailPage({ params }: { params: Promise<{ id: str
     }
   }
 
+  const origin = (await searchParams)?.fromLocation
+  const fromLocation = typeof origin === 'string' && origin && facilities.has(origin)
+    && directory.facilities.some(item => item.id === origin)
+
   return (
     <StorefrontShell profile={profile} current="providers">
       <div className="sf-container sf-work">
         <aside className="sf-work__rail sf-reveal">
-          <Link className="sf-back" href="/providers"><span aria-hidden="true">←</span> Care team</Link>
+          <Link className="sf-back" href={fromLocation ? `/locations#location-${encodeURIComponent(origin)}` : '/providers'}>
+            <span aria-hidden="true">←</span> {fromLocation ? 'Locations' : 'Care team'}
+          </Link>
           <div className="sf-person">
             <Photo src={provider.imagePath} alt={provider.imageAltText || `Portrait of ${provider.displayName}`} shape="portrait" eager />
             <div className="sf-person__body">
