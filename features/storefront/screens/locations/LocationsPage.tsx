@@ -7,6 +7,19 @@ import { getHospitalBranding } from '@/features/storefront/lib/data/branding'
 import { facilityAddress, facilityKind, getPublicCareDirectory } from '@/features/storefront/lib/data/directory'
 import { publicPhoneHref } from '@/features/lib/publicPhone'
 
+function directoryZoneLabel(timeZone: string) {
+  // IANA Etc/GMT identifiers use the opposite sign from a visitor's UTC offset.
+  if (!/^Etc\/GMT[+-]\d+$/i.test(timeZone)) return formatTimeZoneLabel(timeZone)
+  try {
+    const offset = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longOffset' })
+      .formatToParts(0).find(part => part.type === 'timeZoneName')?.value
+    if (offset) return offset
+  } catch {
+    // Keep the full identifier rather than presenting its suffix as an offset.
+  }
+  return timeZone
+}
+
 type Offered = {
   providers: Map<string, { id: string; name: string }>
   visits: Map<string, { name: string; slug: string; durationMinutes: number; providerId: string }>
@@ -67,7 +80,7 @@ export async function LocationsPage() {
                       </address>
                     )}
                     <dl className="sf-dl">
-                      {facility.timeZone && <div><dt>Times shown in</dt><dd>{formatTimeZoneLabel(facility.timeZone)}</dd></div>}
+                      {facility.timeZone && <div><dt>Times shown in</dt><dd>{directoryZoneLabel(facility.timeZone)}</dd></div>}
                       {here && here.providers.size > 0 && (
                         <div><dt>Clinicians</dt><dd>{[...here.providers.values()].map((provider, index) => (
                           <span key={provider.id}>{index > 0 ? ', ' : ''}<Link className="sf-text-link" href={`/providers/${provider.id}`}>{provider.name}</Link></span>
